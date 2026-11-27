@@ -21,6 +21,26 @@
   --color-success-soft: var(--hl-success-soft);
   --color-warning: var(--hl-warning);
   --color-warning-soft: var(--hl-warning-soft);
+
+  /* Fixed deep console stage palette for framed product previews, installer console, and footer. */
+  --color-console: var(--hl-console);
+  --color-console-raised: var(--hl-console-raised);
+  --color-console-border: var(--hl-console-border);
+  --color-console-fg: var(--hl-console-fg);
+  --color-console-muted: var(--hl-console-muted);
+  --color-console-subtle: var(--hl-console-subtle);
+  --color-console-accent: var(--hl-console-accent);
+  --color-console-success: var(--hl-console-success);
+  --color-console-warning: var(--hl-console-warning);
+
+  /* Theme-adaptive stage palette for the hero product preview */
+  --color-stage: var(--hl-stage);
+  --color-stage-raised: var(--hl-stage-raised);
+  --color-stage-border: var(--hl-stage-border);
+  --color-stage-fg: var(--hl-stage-fg);
+  --color-stage-muted: var(--hl-stage-muted);
+  --color-stage-subtle: var(--hl-stage-subtle);
+  --color-stage-success: var(--hl-stage-success);
 }
 
 :root {
@@ -37,8 +57,8 @@
   --hl-fg-dark: #f3f5f8;
   --hl-fg-muted-light: #525252;
   --hl-fg-muted-dark: #a1aab8;
-  --hl-fg-subtle-light: #737373;
-  --hl-fg-subtle-dark: #768091;
+  --hl-fg-subtle-light: #5c5c5c;
+  --hl-fg-subtle-dark: #8d97a7;
 
   --hl-border-light: #e5e5e5;
   --hl-border-dark: #2e343d;
@@ -67,43 +87,117 @@
   --hl-warning-soft-light: #fdf5e7;
   --hl-warning-soft-dark: #2e230e;
 
-  /* Default light tokens + @media fallback for pre-light-dark() browsers */
-  --hl-canvas: var(--hl-canvas-light);
-  --hl-surface: var(--hl-surface-light);
-  --hl-surface-muted: var(--hl-surface-muted-light);
-  --hl-fg: var(--hl-fg-light);
-  --hl-fg-muted: var(--hl-fg-muted-light);
-  --hl-fg-subtle: var(--hl-fg-subtle-light);
-  --hl-border: var(--hl-border-light);
-  --hl-border-strong: var(--hl-border-strong-light);
-  --hl-primary: var(--hl-primary-light);
-  --hl-primary-hover: var(--hl-primary-hover-light);
-  --hl-primary-fg: var(--hl-primary-fg-light);
-  --hl-accent: var(--hl-accent-light);
-  --hl-accent-soft: var(--hl-accent-soft-light);
-  --hl-success: var(--hl-success-light);
-  --hl-success-soft: var(--hl-success-soft-light);
-  --hl-warning: var(--hl-warning-light);
-  --hl-warning-soft: var(--hl-warning-soft-light);
+  /* Layered shadow rings for depth without decorative outer borders */
+  --hl-shadow-border-light:
+    0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06),
+    0 2px 4px 0 oklch(0 0 0 / 0.04);
+  --hl-shadow-border-hover-light:
+    0 0 0 1px oklch(0 0 0 / 0.1), 0 2px 4px -1px oklch(0 0 0 / 0.07),
+    0 4px 8px 0 oklch(0 0 0 / 0.05);
+  --hl-shadow-elevated-light:
+    0 0 0 1px oklch(0 0 0 / 0.07), 0 10px 28px -6px oklch(0 0 0 / 0.09),
+    0 2px 6px -1px oklch(0 0 0 / 0.04);
 
-  @media (prefers-color-scheme: dark) {
-    --hl-canvas: var(--hl-canvas-dark);
-    --hl-surface: var(--hl-surface-dark);
-    --hl-surface-muted: var(--hl-surface-muted-dark);
-    --hl-fg: var(--hl-fg-dark);
-    --hl-fg-muted: var(--hl-fg-muted-dark);
-    --hl-fg-subtle: var(--hl-fg-subtle-dark);
-    --hl-border: var(--hl-border-dark);
-    --hl-border-strong: var(--hl-border-strong-dark);
-    --hl-primary: var(--hl-primary-dark);
-    --hl-primary-hover: var(--hl-primary-hover-dark);
-    --hl-primary-fg: var(--hl-primary-fg-dark);
-    --hl-accent: var(--hl-accent-dark);
-    --hl-accent-soft: var(--hl-accent-soft-dark);
-    --hl-success: var(--hl-success-dark);
-    --hl-success-soft: var(--hl-success-soft-dark);
-    --hl-warning: var(--hl-warning-dark);
-    --hl-warning-soft: var(--hl-warning-soft-dark);
+  --hl-shadow-border-dark: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --hl-shadow-border-hover-dark: 0 0 0 1px oklch(1 0 0 / 0.14);
+  --hl-shadow-elevated-dark: 0 0 0 1px oklch(1 0 0 / 0.09), 0 16px 40px -12px oklch(0 0 0 / 0.65);
+
+  --hl-shadow-console: 0 0 0 1px oklch(1 0 0 / 0.08), 0 20px 48px -16px oklch(0 0 0 / 0.72);
+  --hl-shadow-console-card: 0 0 0 1px oklch(1 0 0 / 0.08);
+
+  /* Fixed deep console surfaces */
+  --hl-console: #0b0d10;
+  --hl-console-raised: #12161c;
+  --hl-console-border: #272d36;
+  --hl-console-fg: #edf1f6;
+  --hl-console-muted: #9aa4b2;
+  --hl-console-subtle: #8893a3;
+  --hl-console-accent: #38bdf8;
+  --hl-console-success: #4ade80;
+  --hl-console-warning: #fbbf24;
+
+  /* Theme-adaptive stage tokens for hero capture frame */
+  --hl-stage-light: var(--hl-surface-muted-light);
+  --hl-stage-dark: var(--hl-console);
+  --hl-stage-raised-light: var(--hl-surface-light);
+  --hl-stage-raised-dark: var(--hl-console-raised);
+  --hl-stage-border-light: var(--hl-border-light);
+  --hl-stage-border-dark: var(--hl-console-border);
+  --hl-stage-fg-light: var(--hl-fg-light);
+  --hl-stage-fg-dark: var(--hl-console-fg);
+  --hl-stage-muted-light: var(--hl-fg-muted-light);
+  --hl-stage-muted-dark: var(--hl-console-muted);
+  --hl-stage-subtle-light: var(--hl-fg-subtle-light);
+  --hl-stage-subtle-dark: var(--hl-console-subtle);
+  --hl-stage-success-light: var(--hl-success-light);
+  --hl-stage-success-dark: var(--hl-console-success);
+  --hl-shadow-stage-light: var(--hl-shadow-elevated-light);
+  --hl-shadow-stage-dark: var(--hl-shadow-console);
+
+  /* Default dark fallback tokens for pre-light-dark() browsers (matching dark-default) */
+  --hl-canvas: var(--hl-canvas-dark);
+  --hl-surface: var(--hl-surface-dark);
+  --hl-surface-muted: var(--hl-surface-muted-dark);
+  --hl-fg: var(--hl-fg-dark);
+  --hl-fg-muted: var(--hl-fg-muted-dark);
+  --hl-fg-subtle: var(--hl-fg-subtle-dark);
+  --hl-border: var(--hl-border-dark);
+  --hl-border-strong: var(--hl-border-strong-dark);
+  --hl-primary: var(--hl-primary-dark);
+  --hl-primary-hover: var(--hl-primary-hover-dark);
+  --hl-primary-fg: var(--hl-primary-fg-dark);
+  --hl-accent: var(--hl-accent-dark);
+  --hl-accent-soft: var(--hl-accent-soft-dark);
+  --hl-success: var(--hl-success-dark);
+  --hl-success-soft: var(--hl-success-soft-dark);
+  --hl-warning: var(--hl-warning-dark);
+  --hl-warning-soft: var(--hl-warning-soft-dark);
+  --hl-shadow-border: var(--hl-shadow-border-dark);
+  --hl-shadow-border-hover: var(--hl-shadow-border-hover-dark);
+  --hl-shadow-elevated: var(--hl-shadow-elevated-dark);
+  --hl-stage: var(--hl-stage-dark);
+  --hl-stage-raised: var(--hl-stage-raised-dark);
+  --hl-stage-border: var(--hl-stage-border-dark);
+  --hl-stage-fg: var(--hl-stage-fg-dark);
+  --hl-stage-muted: var(--hl-stage-muted-dark);
+  --hl-stage-subtle: var(--hl-stage-subtle-dark);
+  --hl-stage-success: var(--hl-stage-success-dark);
+  --hl-shadow-stage: var(--hl-shadow-stage-dark);
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+    --hl-canvas: var(--hl-canvas-light);
+    --hl-surface: var(--hl-surface-light);
+    --hl-surface-muted: var(--hl-surface-muted-light);
+    --hl-fg: var(--hl-fg-light);
+    --hl-fg-muted: var(--hl-fg-muted-light);
+    --hl-fg-subtle: var(--hl-fg-subtle-light);
+    --hl-border: var(--hl-border-light);
+    --hl-border-strong: var(--hl-border-strong-light);
+    --hl-primary: var(--hl-primary-light);
+    --hl-primary-hover: var(--hl-primary-hover-light);
+    --hl-primary-fg: var(--hl-primary-fg-light);
+    --hl-accent: var(--hl-accent-light);
+    --hl-accent-soft: var(--hl-accent-soft-light);
+    --hl-success: var(--hl-success-light);
+    --hl-success-soft: var(--hl-success-soft-light);
+    --hl-warning: var(--hl-warning-light);
+    --hl-warning-soft: var(--hl-warning-soft-light);
+    --hl-shadow-border: var(--hl-shadow-border-light);
+    --hl-shadow-border-hover: var(--hl-shadow-border-hover-light);
+    --hl-shadow-elevated: var(--hl-shadow-elevated-light);
+    --hl-stage: var(--hl-stage-light);
+    --hl-stage-raised: var(--hl-stage-raised-light);
+    --hl-stage-border: var(--hl-stage-border-light);
+    --hl-stage-fg: var(--hl-stage-fg-light);
+    --hl-stage-muted: var(--hl-stage-muted-light);
+    --hl-stage-subtle: var(--hl-stage-subtle-light);
+    --hl-stage-success: var(--hl-stage-success-light);
+    --hl-shadow-stage: var(--hl-shadow-stage-light);
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
   }
 
   @supports (color: light-dark(white, black)) {
@@ -124,14 +218,13 @@
     --hl-success-soft: light-dark(var(--hl-success-soft-light), var(--hl-success-soft-dark));
     --hl-warning: light-dark(var(--hl-warning-light), var(--hl-warning-dark));
     --hl-warning-soft: light-dark(var(--hl-warning-soft-light), var(--hl-warning-soft-dark));
-  }
-
-  &:has(> head > meta[name='color-scheme'][content='dark']) {
-    color-scheme: dark;
-  }
-
-  &:has(> head > meta[name='color-scheme'][content='light']) {
-    color-scheme: light;
+    --hl-stage: light-dark(var(--hl-stage-light), var(--hl-stage-dark));
+    --hl-stage-raised: light-dark(var(--hl-stage-raised-light), var(--hl-stage-raised-dark));
+    --hl-stage-border: light-dark(var(--hl-stage-border-light), var(--hl-stage-border-dark));
+    --hl-stage-fg: light-dark(var(--hl-stage-fg-light), var(--hl-stage-fg-dark));
+    --hl-stage-muted: light-dark(var(--hl-stage-muted-light), var(--hl-stage-muted-dark));
+    --hl-stage-subtle: light-dark(var(--hl-stage-subtle-light), var(--hl-stage-subtle-dark));
+    --hl-stage-success: light-dark(var(--hl-stage-success-light), var(--hl-stage-success-dark));
   }
 
   font-family: var(--font-sans);
@@ -145,12 +238,24 @@
 }
 
 @layer base {
-  html,
-  body {
+  html {
     margin: 0;
     background-color: var(--hl-canvas);
     color: var(--hl-fg);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--hl-canvas);
+    color: var(--hl-fg);
   }
 
   h1,
@@ -159,9 +264,22 @@
     text-wrap: balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   :where(a, button, input, select, textarea, [tabindex], [role='tab']):focus-visible {
     outline: 2px solid var(--hl-accent);
     outline-offset: 2px;
+  }
+
+  :where(.on-console)
+    :where(a, button, input, select, textarea, [tabindex], [role='tab']):focus-visible {
+    outline-color: var(--hl-console-accent);
+  }
+
+  [id] {
+    scroll-margin-top: 6rem;
   }
 }
 
@@ -177,36 +295,114 @@
   white-space: nowrap !important;
 }
 
-/* Theme toggle icon branching driven by meta[name="color-scheme"] + system fallback */
+/* Elevation shadow rings */
+.surface-ring {
+  box-shadow: var(--hl-shadow-border);
+}
+
+.surface-ring-interactive {
+  box-shadow: var(--hl-shadow-border);
+  transition-property: box-shadow, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  .surface-ring-interactive:hover {
+    box-shadow: var(--hl-shadow-border-hover);
+  }
+}
+
+.surface-elevated {
+  box-shadow: var(--hl-shadow-elevated);
+}
+
+.console-ring {
+  box-shadow: var(--hl-shadow-console-card);
+}
+
+.console-stage {
+  box-shadow: var(--hl-shadow-console);
+}
+
+.preview-stage {
+  box-shadow: var(--hl-shadow-stage);
+}
+
+/* Tactile 0.96 press scale on primary controls */
+.press-scale {
+  transition-property: color, background-color, border-color, box-shadow, scale;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press-scale:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+/* Contextual Copy <-> Check crossfade */
+.copy-icon-state {
+  transition-property: opacity, scale, filter;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-icon-state {
+    transition-property: opacity;
+    transition-duration: 150ms;
+    filter: none !important;
+    scale: 1 !important;
+  }
+}
+
+/* Theme toggle icon branching driven by meta[name="color-scheme"] */
 .theme-toggle__for-light {
-  display: none;
+  display: inline-flex;
 }
 
 .theme-toggle__for-dark {
-  display: inline-flex;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle__for-light {
-    display: inline-flex;
-  }
-  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-toggle__for-dark {
-    display: none;
-  }
-}
-
-:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle__for-light {
-  display: inline-flex;
-}
-:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle__for-dark {
   display: none;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='light']) .theme-toggle__for-light {
   display: none;
 }
+
 :root:has(> head > meta[name='color-scheme'][content='light']) .theme-toggle__for-dark {
   display: inline-flex;
+}
+
+/* Theme-aware hero preview capture & telemetry branching driven by meta[name="color-scheme"] */
+.preview-capture--dark {
+  display: block;
+}
+
+.preview-capture--light {
+  display: none;
+}
+
+.preview-value--dark {
+  display: inline;
+}
+
+.preview-value--light {
+  display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .preview-capture--dark,
+:root:has(> head > meta[name='color-scheme'][content='light']) .preview-value--dark {
+  display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .preview-capture--light {
+  display: block;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .preview-value--light {
+  display: inline;
 }
 
 /* Accessible tab active indicator without relying on color alone */
@@ -225,20 +421,76 @@
   border-block-end: 2px solid var(--hl-accent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+.install-console [role='tab'][aria-selected='true'] {
+  color: var(--hl-console-fg);
+}
+
+.install-console [role='tab'][aria-selected='true']::after {
+  border-block-end-color: var(--hl-console-accent);
+}
+
+/* Mobile navigation popover styling */
+.mobile-nav-popover {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.75rem;
+  inset-inline: 1rem;
+  margin-block: 0;
+  margin-inline: auto;
+}
+
+.mobile-nav-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+.mobile-nav-popover:not([popover]):not(.\:popover-open) {
+  display: none;
+}
+
+@supports not selector(:popover-open) {
+  .mobile-nav-popover:not(.\:popover-open) {
+    display: none;
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-popover {
+    transition:
+      opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+      translate 150ms cubic-bezier(0.2, 0, 0, 1),
+      display 150ms cubic-bezier(0.2, 0, 0, 1),
+      overlay 150ms cubic-bezier(0.2, 0, 0, 1);
+    transition-behavior: allow-discrete;
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  .mobile-nav-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .mobile-nav-popover:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+
+/* Forced colors mode resilience */
 @media (forced-colors: active) {
-  :where(a, button, [tabindex], [role='tab']):focus-visible {
+  :where(a, button, input, select, textarea, [tabindex], [role='tab']):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+
+  .surface-ring,
+  .surface-ring-interactive,
+  .surface-elevated,
+  .console-ring,
+  .console-stage,
+  .preview-stage {
+    border: 1px solid CanvasText;
   }
 }

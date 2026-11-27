@@ -9,11 +9,29 @@ interface Props {
 const { downloads } = Astro.props;
 ---
 
-<div class="rounded-xl border border-border bg-surface" data-install-tabs>
+<div
+  class="install-console on-console console-stage overflow-hidden rounded-[20px] bg-console"
+  data-install-tabs
+>
+  <div class="flex items-center justify-between gap-4 border-b border-console-border px-5 py-2.5 sm:px-6">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2 w-2 rounded-full bg-console-success" aria-hidden="true"></span>
+      <span class="text-sm font-medium text-console-fg">Install Hako</span>
+    </div>
+    <a
+      href="/changelog"
+      aria-label={`View ${downloads.tag} release notes`}
+      class="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 font-mono text-xs tabular-nums text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console-raised hover:text-console-fg"
+    >
+      <span>{downloads.tag}</span>
+      <span aria-hidden="true">-&gt;</span>
+    </a>
+  </div>
+
   <div
     role="tablist"
     aria-label="Operating system installation options"
-    class="flex overflow-x-auto border-b border-border px-2"
+    class="flex gap-2 overflow-x-auto border-b border-console-border px-4 sm:px-6"
   >
     <button
       type="button"
@@ -22,7 +40,7 @@ const { downloads } = Astro.props;
       data-os-tab="macos"
       aria-selected="true"
       tabindex="0"
-      class="min-h-11 flex-none cursor-pointer px-4 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
     >
       macOS
     </button>
@@ -33,7 +51,7 @@ const { downloads } = Astro.props;
       data-os-tab="windows"
       aria-selected="false"
       tabindex="-1"
-      class="min-h-11 flex-none cursor-pointer px-4 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
     >
       Windows
     </button>
@@ -44,185 +62,226 @@ const { downloads } = Astro.props;
       data-os-tab="linux"
       aria-selected="false"
       tabindex="-1"
-      class="min-h-11 flex-none cursor-pointer px-4 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
     >
       Linux
     </button>
   </div>
 
-  <!-- macOS panel -->
-  <div role="tabpanel" id="panel-macos" data-os-panel="macos" aria-labelledby="tab-macos">
-    <div class="space-y-4 p-5">
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-            Homebrew (recommended)
+  <div>
+    <!-- macOS panel -->
+    <div role="tabpanel" id="panel-macos" data-os-panel="macos" aria-labelledby="tab-macos">
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-2 text-xs font-medium text-console-fg">
+              Homebrew
+              <span class="rounded-md bg-console-raised px-2 py-0.5 font-mono text-xs font-normal text-console-muted console-ring">
+                recommended
+              </span>
+            </span>
+            <span class="font-mono text-xs text-console-subtle">Apple Silicon &amp; Intel</span>
+          </div>
+          <CopyCommand
+            command="brew install --cask panharoth06/tap/hako"
+            label="Homebrew install"
+          />
+        </div>
+
+        <div class="space-y-2.5">
+          <span class="block text-xs font-medium text-console-fg">curl installer</span>
+          <CopyCommand
+            command="curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh"
+            label="macOS curl install"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-console-border pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={downloads.macArmDmg}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              Apple Silicon (.dmg)
+            </a>
+            <a
+              href={downloads.macIntelDmg}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              Intel (.dmg)
+            </a>
+          </div>
+          <a
+            href={downloads.checksumsUrl}
+            class="inline-flex min-h-10 items-center font-mono text-xs text-console-accent underline-offset-4 hover:underline"
+          >
+            SHA256SUMS.txt
+          </a>
+        </div>
+
+        <p class="console-ring flex gap-3 rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+          <span
+            class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-console-warning"
+            aria-hidden="true"
+          ></span>
+          <span>
+            Not Apple-notarized yet. With Homebrew, add{' '}
+            <code class="font-mono text-console-fg">--no-quarantine</code>, or run{' '}
+            <code class="font-mono text-console-fg">
+              xattr -dr com.apple.quarantine /Applications/Hako.app
+            </code>{' '}
+            once.
           </span>
-          <span class="font-mono text-xs text-fg-subtle">Apple Silicon &amp; Intel</span>
-        </div>
-        <CopyCommand command="brew install --cask panharoth06/tap/hako" label="Homebrew install" />
-      </div>
-
-      <div class="space-y-2">
-        <span class="block text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-          curl installer
-        </span>
-        <CopyCommand
-          command="curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh"
-          label="macOS curl install"
-        />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <a
-            href={downloads.macArmDmg}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            Apple Silicon (.dmg)
-          </a>
-          <a
-            href={downloads.macIntelDmg}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            Intel (.dmg)
-          </a>
-        </div>
-        <a
-          href={downloads.checksumsUrl}
-          class="font-mono text-xs text-accent underline-offset-4 hover:underline"
-        >
-          SHA256SUMS.txt
-        </a>
-      </div>
-
-      <p class="rounded-lg border border-border bg-surface-muted px-3.5 py-2.5 text-xs text-fg-muted">
-        Gatekeeper note: builds are not yet Apple-notarized. With Homebrew, add
-        <code class="font-mono text-fg">--no-quarantine</code> or run
-        <code class="font-mono text-fg">xattr -dr com.apple.quarantine /Applications/Hako.app</code>
-        once.
-      </p>
-    </div>
-  </div>
-
-  <!-- Windows panel -->
-  <div
-    role="tabpanel"
-    id="panel-windows"
-    data-os-panel="windows"
-    aria-labelledby="tab-windows"
-    hidden
-  >
-    <div class="space-y-4 p-5">
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-            Scoop (recommended)
-          </span>
-          <span class="font-mono text-xs text-fg-subtle">Windows 10/11 x64</span>
-        </div>
-        <CopyCommand
-          command="scoop bucket add panharoth06 https://github.com/Panharoth06/scoop-bucket"
-          label="Scoop bucket add"
-          prompt=">"
-        />
-        <CopyCommand command="scoop install hako" label="Scoop install" prompt=">" />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <a
-            href={downloads.winSetupExe}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            Installer (.exe)
-          </a>
-          <a
-            href={downloads.winMsi}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            MSI (.msi)
-          </a>
-          <a
-            href={downloads.winPortableZip}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            Portable (.zip)
-          </a>
-        </div>
-        <a
-          href={downloads.checksumsUrl}
-          class="font-mono text-xs text-accent underline-offset-4 hover:underline"
-        >
-          SHA256SUMS.txt
-        </a>
+        </p>
       </div>
     </div>
-  </div>
 
-  <!-- Linux panel -->
-  <div role="tabpanel" id="panel-linux" data-os-panel="linux" aria-labelledby="tab-linux" hidden>
-    <div class="space-y-4 p-5">
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-            curl installer (AppImage + desktop entry)
+    <!-- Windows panel -->
+    <div
+      role="tabpanel"
+      id="panel-windows"
+      data-os-panel="windows"
+      aria-labelledby="tab-windows"
+      hidden
+    >
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-2 text-xs font-medium text-console-fg">
+              Scoop
+              <span class="rounded-md bg-console-raised px-2 py-0.5 font-mono text-xs font-normal text-console-muted console-ring">
+                recommended
+              </span>
+            </span>
+            <span class="font-mono text-xs text-console-subtle">Windows 10/11 x64</span>
+          </div>
+          <CopyCommand
+            command="scoop bucket add panharoth06 https://github.com/Panharoth06/scoop-bucket"
+            label="Scoop bucket add"
+            prompt=">"
+          />
+          <CopyCommand command="scoop install hako" label="Scoop install" prompt=">" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-console-border pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={downloads.winSetupExe}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              Installer (.exe)
+            </a>
+            <a
+              href={downloads.winMsi}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              MSI (.msi)
+            </a>
+            <a
+              href={downloads.winPortableZip}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              Portable (.zip)
+            </a>
+          </div>
+          <a
+            href={downloads.checksumsUrl}
+            class="inline-flex min-h-10 items-center font-mono text-xs text-console-accent underline-offset-4 hover:underline"
+          >
+            SHA256SUMS.txt
+          </a>
+        </div>
+
+        <p class="console-ring rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+          The portable build runs from an extracted folder without an installer. Scoop handles
+          installs and updates.
+        </p>
+      </div>
+    </div>
+
+    <!-- Linux panel -->
+    <div role="tabpanel" id="panel-linux" data-os-panel="linux" aria-labelledby="tab-linux" hidden>
+      <div class="space-y-5 p-5 sm:p-6">
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span class="text-xs font-medium text-console-fg">curl installer</span>
+            <span class="font-mono text-xs text-console-subtle">x86_64 &amp; arm64</span>
+          </div>
+          <CopyCommand
+            command="curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh"
+            label="Linux curl install"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-console-border pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={downloads.linuxAmd64AppImage}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              AppImage (x64)
+            </a>
+            <a
+              href={downloads.linuxArm64AppImage}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              AppImage (arm64)
+            </a>
+            <a
+              href={downloads.linuxAmd64Deb}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              .deb (x64)
+            </a>
+            <a
+              href={downloads.linuxX64Rpm}
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+            >
+              .rpm (x64)
+            </a>
+          </div>
+          <a
+            href={downloads.checksumsUrl}
+            class="inline-flex min-h-10 items-center font-mono text-xs text-console-accent underline-offset-4 hover:underline"
+          >
+            SHA256SUMS.txt
+          </a>
+        </div>
+
+        <p class="console-ring flex gap-3 rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+          <span
+            class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-console-warning"
+            aria-hidden="true"
+          ></span>
+          <span>
+            Ubuntu 24.04+ needs FUSE 2:{' '}
+            <code class="font-mono text-console-fg">sudo apt install libfuse2t64</code>. Extract
+            with <code class="font-mono text-console-fg">--appimage-extract</code> if you prefer not
+            to install it. Pass <code class="font-mono text-console-fg">--system</code> to install
+            into <code class="font-mono text-console-fg">/usr/local/bin</code>.
           </span>
-          <span class="font-mono text-xs text-fg-subtle">x86_64 &amp; arm64</span>
-        </div>
-        <CopyCommand
-          command="curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh"
-          label="Linux curl install"
-        />
+        </p>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <a
-            href={downloads.linuxAmd64AppImage}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            AppImage (x64)
-          </a>
-          <a
-            href={downloads.linuxArm64AppImage}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            AppImage (arm64)
-          </a>
-          <a
-            href={downloads.linuxAmd64Deb}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            .deb (x64)
-          </a>
-          <a
-            href={downloads.linuxX64Rpm}
-            class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong"
-          >
-            .rpm (x64)
-          </a>
-        </div>
-        <a
-          href={downloads.checksumsUrl}
-          class="font-mono text-xs text-accent underline-offset-4 hover:underline"
-        >
-          SHA256SUMS.txt
-        </a>
-      </div>
-
-      <p class="rounded-lg border border-border bg-surface-muted px-3.5 py-2.5 text-xs text-fg-muted">
-        Ubuntu 24.04+ note: AppImages require FUSE 2 (
-        <code class="font-mono text-fg">sudo apt install libfuse2t64</code>) or extracting with
-        <code class="font-mono text-fg">--appimage-extract</code>. Pass
-        <code class="font-mono text-fg">--system</code> to install into
-        <code class="font-mono text-fg">/usr/local/bin</code>.
-      </p>
     </div>
   </div>
 </div>
 
-<div class="visually-hidden" aria-live="polite" data-copy-announcer></div>
+<script is:inline>
+  (() => {
+    const os = document.documentElement.dataset.os;
+    if (os !== 'windows' && os !== 'linux') return;
+    document.querySelectorAll('[data-install-tabs]').forEach((root) => {
+      root.querySelectorAll('[data-os-tab]').forEach((tab) => {
+        const active = tab.getAttribute('data-os-tab') === os;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+      });
+      root.querySelectorAll('[data-os-panel]').forEach((panel) => {
+        panel.hidden = panel.getAttribute('data-os-panel') !== os;
+      });
+    });
+  })();
+</script>
 
 <script>
   const containers = document.querySelectorAll<HTMLElement>('[data-install-tabs]');
@@ -236,14 +295,16 @@ const { downloads } = Astro.props;
         const active = tab.dataset.osTab === os;
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
         tab.tabIndex = active ? 0 : -1;
-        if (active && moveFocus) {
-          tab.focus();
+        if (active) {
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          if (moveFocus) {
+            tab.focus();
+          }
         }
       });
 
       panels.forEach((panel) => {
-        const active = panel.dataset.osPanel === os;
-        panel.hidden = !active;
+        panel.hidden = panel.dataset.osPanel !== os;
       });
     }
 
@@ -267,38 +328,6 @@ const { downloads } = Astro.props;
           }
         }
       });
-    });
-
-    const ua = navigator.userAgent.toLowerCase();
-    if (ua.includes('win')) {
-      selectOs('windows', false);
-    } else if (ua.includes('linux') && !ua.includes('android')) {
-      selectOs('linux', false);
-    }
-  });
-
-  const announcer = document.querySelector<HTMLElement>('[data-copy-announcer]');
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-command]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const text = btn.dataset.copyCommand;
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        const label = btn.querySelector<HTMLElement>('[data-copy-text]');
-        if (label) {
-          label.textContent = 'Copied';
-          setTimeout(() => {
-            label.textContent = 'Copy';
-          }, 1800);
-        }
-        if (announcer) {
-          announcer.textContent = 'Command copied to clipboard.';
-        }
-      } catch {
-        if (announcer) {
-          announcer.textContent = 'Unable to copy automatically. Select the command text manually.';
-        }
-      }
     });
   });
 </script>

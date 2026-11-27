@@ -1,222 +1,214 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandMark from '@/components/BrandMark.astro';
+import HeroQuickInstall from '@/components/HeroQuickInstall.astro';
+import KeyboardMatrix from '@/components/KeyboardMatrix.astro';
 import InstallTabs from '@/components/InstallTabs.astro';
-import { buildDownloadLinks, getLatestRelease, GITHUB_URL } from '@/lib/releases';
+import FootprintShowcase from '@/components/FootprintShowcase.astro';
+import CapabilitiesBento from '@/components/CapabilitiesBento.astro';
+import TransportSpecs from '@/components/TransportSpecs.astro';
+import { buildDownloadLinks, getLatestRelease } from '@/lib/releases';
 
 const latest = await getLatestRelease();
 const downloads = buildDownloadLinks(latest.tag);
-
-const features = [
-  {
-    title: 'Zero manual server setup',
-    body: 'Select any host from ~/.ssh/config—including ProxyJump bastions and ssh-agent. Hako uploads hako-agent to ~/.cache/hako/ and exits cleanly on disconnect.',
-  },
-  {
-    title: 'Under 50 MiB on your server',
-    body: 'hako-agent talks directly to /var/run/docker.sock over raw HTTP and reads /proc files without a heavy Docker SDK, bounded by a 36 MiB Go memory limit.',
-  },
-  {
-    title: 'Containers & Compose stacks',
-    body: 'Inspect running and stopped containers grouped by Compose project, control lifecycle actions, and review mounts, networks, and masked environment variables.',
-  },
-  {
-    title: 'Images, volumes & networks',
-    body: 'List, inspect, tag, create, and prune Docker resources—including live layer-by-layer image pull progress.',
-  },
-  {
-    title: 'Live telemetry & logs',
-    body: 'Stream host CPU, memory, swap, disk, load average, and per-container stats alongside searchable real-time stdout/stderr logs.',
-  },
-  {
-    title: 'Interactive container shell',
-    body: 'Open an xterm.js PTY session directly inside any running container over your encrypted SSH or mTLS channel.',
-  },
-];
-
-const specs = [
-  { label: 'Agent RAM ceiling', value: '< 50 MiB', detail: '36 MiB Go soft limit' },
-  { label: 'Desktop stack', value: 'Tauri 2 + Rust', detail: 'Native OS Keychain & SQLite' },
-  { label: 'Server transports', value: 'SSH / mTLS', detail: '--stdio or TLS 1.3 (:9443)' },
-  { label: 'License', value: 'MIT', detail: 'Local-first, zero telemetry' },
-];
 ---
 
 <BaseLayout
   title="Hako · Local-first Docker desktop client for remote Linux servers"
-  description="Monitor and manage Docker on remote Linux servers over SSH auto-bootstrap or direct mTLS—no cloud backend, under 50 MiB server RAM."
+  description="Monitor and manage Docker on remote Linux servers over SSH auto-bootstrap or direct mTLS. No cloud relay, no account, under 50 MiB of server memory."
 >
-  <!-- Hero & Install -->
-  <section class="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-6">
-        <a
-          href="/changelog"
-          class="inline-flex min-h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
-          <span>Latest release {latest.tag}</span>
-        </a>
+  <!-- 1. Monumental Centered Hero & Live Capture Stage -->
+  <section class="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-24 lg:pt-20">
+    <div class="mx-auto max-w-4xl text-center">
+      <a
+        href="/changelog"
+        class="press-scale surface-ring-interactive inline-flex min-h-10 items-center gap-2.5 rounded-full bg-surface px-4 font-mono text-xs text-fg-muted hover:text-fg"
+      >
+        <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span class="tabular-nums text-fg">{latest.tag}</span>
+        <span aria-hidden="true" class="text-border-strong">
+          /
+        </span>
+        <span>SSH auto-bootstrap &amp; mTLS</span>
+        <span aria-hidden="true" class="text-fg-subtle">
+          -&gt;
+        </span>
+      </a>
 
-        <h1
-          id="main-heading"
-          tabindex="-1"
-          class="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-        >
-          Manage remote Docker without exposing a web panel.
-        </h1>
+      <h1
+        id="main-heading"
+        tabindex="-1"
+        class="mt-7 text-[clamp(2.625rem,6.4vw,5rem)] font-semibold leading-[0.97] tracking-[-0.045em] text-fg"
+      >
+        <span class="block">Remote Docker,</span>
+        <span class="block text-fg-muted">without the web panel.</span>
+      </h1>
 
-        <p class="mt-4 text-base leading-relaxed text-fg-muted">
-          Hako runs locally on macOS, Windows, and Linux and connects directly to your servers over
-          SSH or mutual TLS. No cloud relay, no persistent dashboard on every VPS, and under 50 MiB
-          of server memory.
-        </p>
+      <p class="mx-auto mt-6 max-w-[54ch] text-base leading-[1.65] text-fg-muted sm:text-[17px]">
+        Hako is a local-first desktop client for Docker on remote Linux servers. Connect over SSH or
+        mutual TLS, watch hosts and containers live, and route every management request directly.
+      </p>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            href="#install"
-            class="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
-          >
-            Install {latest.tag}
-          </a>
-          <a
-            href="/docs/getting-started"
-            class="inline-flex min-h-10 items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-muted"
-          >
-            Read documentation
-          </a>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-          >
-            View source
-          </a>
-        </div>
-      </div>
+      <HeroQuickInstall />
 
-      <div id="install" class="lg:col-span-6">
-        <InstallTabs downloads={downloads} />
-      </div>
-    </div>
-
-    <!-- LCP Desktop Preview -->
-    <figure class="mt-12 overflow-hidden rounded-xl border border-border bg-surface">
-      <img
-        src="/images/hako-preview.png"
-        alt="Hako desktop application displaying live Linux host telemetry, agent memory usage, and container status"
-        width="2560"
-        height="1612"
-        fetchpriority="high"
-        class="block h-auto w-full"
-      />
-      <figcaption class="border-t border-border bg-surface px-4 py-2.5 text-xs text-fg-muted">
-        Hako desktop monitoring live host CPU, memory, disk, and agent footprint over SSH.
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- Key Specs -->
-  <section class="border-y border-border bg-surface">
-    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4">
-      {specs.map((item) => (
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wider text-fg-subtle">{item.label}</p>
-          <p class="mt-1 font-mono text-xl font-semibold text-fg">{item.value}</p>
-          <p class="mt-0.5 text-xs text-fg-muted">{item.detail}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-    <div class="max-w-2xl">
-      <h2 class="text-2xl font-semibold tracking-tight text-fg">
-        Built for engineers who live in SSH and Docker
-      </h2>
-      <p class="mt-2 text-sm leading-relaxed text-fg-muted">
-        Everything runs between your workstation and your Linux host—using native OS credentials,
-        typed gRPC streams, and a static Linux agent binary.
+      <p class="mt-5 font-mono text-xs text-fg-subtle">
+        MIT License · Tauri 2 + Rust + Go · ~/.ssh/config &amp; ProxyJump
       </p>
     </div>
 
-    <ul class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {features.map((feature) => (
-        <li class="rounded-xl border border-border bg-surface p-5">
-          <h3 class="text-sm font-semibold text-fg">{feature.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-fg-muted">{feature.body}</p>
-        </li>
-      ))}
-    </ul>
+    <!-- Framed Desktop Capture Stage -->
+    <div class="mt-12 sm:mt-16">
+      <div class="preview-stage overflow-hidden rounded-[22px] bg-stage p-2 sm:p-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 font-mono text-xs text-stage-muted">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-stage-success" aria-hidden="true"></span>
+            Captured live
+          </span>
+          <span class="tabular-nums">prod-node · SSH 10.24.10.14 · 2s stream</span>
+        </div>
+
+        <figure class="overflow-hidden rounded-[14px] bg-stage-raised ring-1 ring-stage-border">
+          <img
+            src="/images/hako-preview-dark.png"
+            alt="Hako desktop application in dark mode monitoring live Linux host CPU, memory, network throughput, and load average over SSH"
+            width="3024"
+            height="1906"
+            fetchpriority="high"
+            decoding="async"
+            class="preview-capture--dark h-auto w-full"
+          />
+          <img
+            src="/images/hako-preview-light.png"
+            alt="Hako desktop application in light mode monitoring live Linux host CPU, memory, network throughput, and load average over SSH"
+            width="3024"
+            height="1896"
+            fetchpriority="low"
+            decoding="async"
+            class="preview-capture--light h-auto w-full"
+          />
+          <figcaption class="border-t border-stage-border">
+            <div class="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <p class="text-xs leading-relaxed text-stage-muted">
+                Hako monitoring a live Linux host over SSH.
+              </p>
+              <dl class="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs tabular-nums">
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">CPU</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">5.3%</span>
+                    <span class="preview-value--light">6.8%</span>
+                  </dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Memory</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">46.6%</span>
+                    <span class="preview-value--light">46.8%</span>
+                  </dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Disk</dt>
+                  <dd class="text-stage-fg">22.6 / 86.1 GiB</dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Agent</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">16.8 / 50 MiB</span>
+                    <span class="preview-value--light">16.9 / 50 MiB</span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
   </section>
 
-  <!-- Transport Modes -->
-  <section class="border-t border-border bg-surface">
-    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <div class="max-w-2xl">
-        <h2 class="text-2xl font-semibold tracking-tight text-fg">Two connection modes, one UI</h2>
-        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
-          Start immediately with SSH auto-bootstrap, or lock down access with a systemd mTLS daemon.
+  <!-- 2. Keyboard & Command-First Bento Matrix -->
+  <KeyboardMatrix />
+
+  <!-- 3. Interactive OS Install Console -->
+  <section id="install" class="border-y border-border bg-surface/40">
+    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
+          Cross-platform desktop
+        </p>
+        <h2 class="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-fg">
+          <span class="block">Install Hako</span>
+          <span class="block text-fg-muted">in one command.</span>
+        </h2>
+        <p class="mx-auto mt-4 max-w-[50ch] text-base leading-relaxed text-fg-muted">
+          Signed GitHub Releases with in-app updates, package managers, and SHA-256 verification.
         </p>
       </div>
 
-      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div class="rounded-xl border border-border bg-canvas p-6">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-semibold text-fg">SSH Auto-Bootstrap</h3>
-            <span class="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-fg-muted">
-              --stdio
-            </span>
-          </div>
-          <p class="mt-2 text-sm leading-relaxed text-fg-muted">
-            Reads <code class="font-mono text-fg">~/.ssh/config</code>, supports
-            <code class="font-mono text-fg">ProxyJump</code> and
-            <code class="font-mono text-fg">ssh-agent</code>, verifies host keys via
-            <code class="font-mono text-fg">known_hosts</code> TOFU, and streams gRPC over
-            stdin/stdout.
-          </p>
-          <ul class="mt-4 space-y-1.5 text-xs text-fg-muted">
-            <li>• No open firewall ports beyond SSH (22)</li>
-            <li>• Zero lingering agent processes after disconnect</li>
-            <li>• Automatic SHA-256 binary verification on upload</li>
-          </ul>
-        </div>
+      <div class="mx-auto mt-10 max-w-3xl">
+        <InstallTabs downloads={downloads} />
+      </div>
+    </div>
+  </section>
 
-        <div class="rounded-xl border border-border bg-canvas p-6">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-semibold text-fg">Direct mTLS Daemon</h3>
-            <span class="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-fg-muted">
-              :9443
-            </span>
-          </div>
-          <p class="mt-2 text-sm leading-relaxed text-fg-muted">
-            Run <code class="font-mono text-fg">hako-agent serve</code> as a hardened
-            <code class="font-mono text-fg">systemd</code> service for servers without SSH access or
-            teams needing scoped RBAC roles.
-          </p>
-          <ul class="mt-4 space-y-1.5 text-xs text-fg-muted">
-            <li>• One-time enrollment tokens with viewer, operator, or admin roles</li>
-            <li>• ECDSA P-256 client certificates stored in OS Keychain</li>
-            <li>• Explicit SHA-256 server fingerprint pinning</li>
-          </ul>
-        </div>
+  <!-- 4. Footprint & Telemetry Showcase -->
+  <FootprintShowcase />
+
+  <!-- 5. Capabilities Bento Grid -->
+  <CapabilitiesBento />
+
+  <!-- 6. Transports & Security Spec Sheet -->
+  <TransportSpecs />
+
+  <!-- 7. Centered Closing CTA -->
+  <section class="on-console border-t border-console-border bg-console">
+    <div class="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-28">
+      <div class="console-ring mx-auto inline-flex rounded-2xl bg-console-raised p-3.5 text-console-fg">
+        <BrandMark size={28} />
       </div>
 
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-canvas px-6 py-5">
-        <div>
-          <h3 class="text-sm font-semibold text-fg">Signed in-app updates included</h3>
-          <p class="mt-1 text-xs text-fg-muted">
-            Update directly from Settings → About or via Homebrew, Scoop, and the curl installer.
-          </p>
-        </div>
+      <h2 class="mt-7 text-[clamp(2.25rem,4.8vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-console-fg">
+        <span class="block">Point Hako at a host.</span>
+        <span class="block text-console-muted">Leave the browser closed.</span>
+      </h2>
+
+      <p class="mx-auto mt-5 max-w-[48ch] text-base leading-relaxed text-console-muted">
+        Install the desktop app, connect over SSH, and watch the first host come online. No account,
+        no relay, nothing else to deploy.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#install"
+          class="press-scale inline-flex min-h-11 items-center rounded-xl bg-console-fg px-5 text-sm font-medium text-console transition-[background-color,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-white"
+        >
+          Install Hako
+        </a>
         <a
           href="/docs/getting-started"
-          class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-muted"
+          class="press-scale console-ring inline-flex min-h-11 items-center rounded-xl bg-console-raised px-5 text-sm font-medium text-console-fg transition-[background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
         >
-          Open Getting Started
+          Read the docs
         </a>
       </div>
+
+      <dl class="mt-14 grid grid-cols-2 gap-6 border-t border-console-border pt-8 text-start font-mono text-xs sm:grid-cols-4">
+        <div>
+          <dt class="text-console-subtle">DESKTOP</dt>
+          <dd class="mt-1.5 text-console-fg">macOS / Windows / Linux</dd>
+        </div>
+        <div>
+          <dt class="text-console-subtle">TRANSPORTS</dt>
+          <dd class="mt-1.5 tabular-nums text-console-fg">SSH :22 + mTLS :9443</dd>
+        </div>
+        <div>
+          <dt class="text-console-subtle">SERVER AGENT</dt>
+          <dd class="mt-1.5 tabular-nums text-console-fg">Go, under 50 MiB</dd>
+        </div>
+        <div>
+          <dt class="text-console-subtle">LICENSE</dt>
+          <dd class="mt-1.5 text-console-fg">MIT Open Source</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </BaseLayout>

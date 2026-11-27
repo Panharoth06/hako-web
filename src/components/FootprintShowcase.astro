@@ -1,0 +1,138 @@
+<section class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+  <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+    <div class="lg:col-span-5">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">Server agent</p>
+      <h2 class="mt-3 text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-fg">
+        <span class="block">50 MiB is the ceiling,</span>
+        <span class="block text-fg-muted">not the target.</span>
+      </h2>
+      <p class="mt-4 max-w-[44ch] text-base leading-relaxed text-fg-muted">
+        <code class="font-mono text-sm text-fg">hako-agent</code> talks straight to{' '}
+        <code class="font-mono text-sm text-fg">/var/run/docker.sock</code> and reads{' '}
+        <code class="font-mono text-sm text-fg">/proc</code> directly. No Docker SDK, no metrics
+        sidecar, no retained history. The <code class="font-mono text-sm text-fg">systemd</code>{' '}
+        unit caps daemon mode at 50 MiB, and over SSH the agent exits the moment you disconnect.
+      </p>
+
+      <dl class="mt-8 divide-y divide-border border-y border-border text-sm">
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 py-3.5">
+          <dt class="font-mono text-xs uppercase tracking-[0.04em] text-fg-subtle">Socket</dt>
+          <dd class="text-fg-muted">Raw HTTP over the local Docker socket.</dd>
+        </div>
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 py-3.5">
+          <dt class="font-mono text-xs uppercase tracking-[0.04em] text-fg-subtle">Metrics</dt>
+          <dd class="text-fg-muted">
+            <code class="font-mono text-xs text-fg">/proc</code> and{' '}
+            <code class="font-mono text-xs text-fg">statfs</code>, sampled only while subscribed.
+          </dd>
+        </div>
+        <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 py-3.5">
+          <dt class="font-mono text-xs uppercase tracking-[0.04em] text-fg-subtle">Lifecycle</dt>
+          <dd class="text-fg-muted">One static Go binary, gone on disconnect.</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="on-console console-stage rounded-[20px] bg-console p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.06em] text-console-subtle">
+              hako-agent / resident memory
+            </p>
+            <p class="mt-2 font-mono text-[clamp(2.5rem,4.4vw,3.5rem)] font-medium leading-none tracking-tight tabular-nums text-console-fg">
+              18.4<span class="ms-2 text-sm font-normal text-console-muted">MiB</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2 rounded-lg bg-console-raised px-3 py-1.5 font-mono text-xs tabular-nums text-console-muted console-ring">
+            <span class="h-1.5 w-1.5 rounded-full bg-console-success" aria-hidden="true"></span>
+            <span>0.8% CPU · 2s interval</span>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <div
+            class="relative h-3.5 overflow-hidden rounded-full bg-console-raised console-ring"
+            role="img"
+            aria-label="18.4 MiB measured out of a 36 MiB Go soft limit and 50 MiB systemd ceiling"
+          >
+            <div
+              class="absolute inset-y-0 start-0 rounded-full bg-console-accent"
+              style="width: 36.8%"
+            ></div>
+            {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((pct) => (
+              <span
+                class="absolute inset-y-0 w-px bg-console-border"
+                style={`inset-inline-start: ${pct}%`}
+                aria-hidden="true"
+              />
+            ))}
+            <span
+              class="absolute inset-y-0 w-0.5 bg-console-warning"
+              style="inset-inline-start: 72%"
+              aria-hidden="true"
+            ></span>
+          </div>
+
+          <div class="mt-3 flex justify-between font-mono text-xs tabular-nums text-console-subtle">
+            <span>0 MiB</span>
+            <span>25 MiB</span>
+            <span>50 MiB</span>
+          </div>
+
+          <dl class="mt-6 grid grid-cols-1 gap-4 border-t border-console-border pt-5 sm:grid-cols-3">
+            <div>
+              <dt class="flex items-center gap-2 text-xs text-console-subtle">
+                <span
+                  class="h-2 w-2 shrink-0 rounded-full bg-console-accent"
+                  aria-hidden="true"
+                ></span>
+                <span>Measured</span>
+              </dt>
+              <dd class="mt-1 ps-4 font-mono text-sm tabular-nums text-console-fg">18.4 MiB</dd>
+            </div>
+            <div>
+              <dt class="flex items-center gap-2 text-xs text-console-subtle">
+                <span
+                  class="h-2 w-2 shrink-0 rounded-full bg-console-warning"
+                  aria-hidden="true"
+                ></span>
+                <span>GOMEMLIMIT</span>
+              </dt>
+              <dd class="mt-1 ps-4 font-mono text-sm tabular-nums text-console-fg">36 MiB</dd>
+            </div>
+            <div>
+              <dt class="flex items-center gap-2 text-xs text-console-subtle">
+                <span
+                  class="h-2 w-2 shrink-0 rounded-full bg-console-muted"
+                  aria-hidden="true"
+                ></span>
+                <span>MemoryMax</span>
+              </dt>
+              <dd class="mt-1 ps-4 font-mono text-sm tabular-nums text-console-fg">50 MiB</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-4 border-t border-console-border pt-4 font-mono text-xs sm:grid-cols-4">
+          <div>
+            <span class="block text-console-subtle">RUNTIME</span>
+            <span class="mt-1 block text-console-fg">Static Go</span>
+          </div>
+          <div>
+            <span class="block text-console-subtle">GC TARGET</span>
+            <span class="mt-1 block tabular-nums text-console-fg">GOGC=50</span>
+          </div>
+          <div>
+            <span class="block text-console-subtle">ARCH</span>
+            <span class="mt-1 block text-console-fg">amd64 / arm64</span>
+          </div>
+          <div>
+            <span class="block text-console-subtle">TRANSPORT</span>
+            <span class="mt-1 block text-console-fg">gRPC stream</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

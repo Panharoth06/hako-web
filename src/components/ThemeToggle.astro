@@ -1,17 +1,17 @@
 <button
   type="button"
   data-theme-toggle
-  class="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-fg-muted transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-fg"
+  class="press-scale inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-[10px] px-2.5 text-fg-muted transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg"
 >
-  <span class="theme-toggle__for-light items-center gap-1.5">
+  <span class="theme-toggle__for-light items-center justify-center">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="1.75"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
@@ -28,15 +28,15 @@
     </svg>
     <span class="visually-hidden">Switch to light theme</span>
   </span>
-  <span class="theme-toggle__for-dark items-center gap-1.5">
+  <span class="theme-toggle__for-dark items-center justify-center">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
+      width="17"
+      height="17"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="1.75"
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
@@ -50,42 +50,40 @@
 <script>
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function getStoredScheme(): 'light' | 'dark' | null {
-    try {
-      const value = localStorage.getItem('color-scheme');
-      return value === 'light' || value === 'dark' ? value : null;
-    } catch {
-      return null;
-    }
+  function suppressTransitionsDuring(apply: () => void): void {
+    const style = document.createElement('style');
+    style.append(document.createTextNode('*,*::before,*::after{transition:none !important}'));
+    document.head.append(style);
+    apply();
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => style.remove());
+    });
   }
 
-  function applyScheme(stored: 'light' | 'dark' | null): void {
-    meta?.setAttribute('content', stored ?? 'light dark');
+  function applyScheme(scheme: 'light' | 'dark'): void {
+    suppressTransitionsDuring(() => {
+      meta?.setAttribute('content', scheme);
+    });
   }
 
   toggleBtn?.addEventListener('click', () => {
-    const systemScheme: 'light' | 'dark' = darkQuery.matches ? 'dark' : 'light';
-    const renderedScheme = getStoredScheme() ?? systemScheme;
-    const target: 'light' | 'dark' = renderedScheme === 'dark' ? 'light' : 'dark';
+    const current: 'light' | 'dark' = meta?.getAttribute('content') === 'light' ? 'light' : 'dark';
+    const target: 'light' | 'dark' = current === 'dark' ? 'light' : 'dark';
 
     try {
-      if (target === systemScheme) {
-        localStorage.removeItem('color-scheme');
-        applyScheme(null);
-      } else {
-        localStorage.setItem('color-scheme', target);
-        applyScheme(target);
-      }
+      localStorage.setItem('color-scheme', target);
     } catch {
-      applyScheme(target === systemScheme ? null : target);
+      // Ignore storage errors in restricted browsing contexts.
     }
+    applyScheme(target);
   });
 
   window.addEventListener('storage', (event) => {
     if (event.key === 'color-scheme') {
-      applyScheme(getStoredScheme());
+      const next: 'light' | 'dark' = event.newValue === 'light' ? 'light' : 'dark';
+      applyScheme(next);
     }
   });
 </script>

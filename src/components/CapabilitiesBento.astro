@@ -1,0 +1,214 @@
+---
+const capabilities = [
+  {
+    key: 'host',
+    tag: 'TELEMETRY',
+    title: 'Host telemetry',
+    body: 'CPU, memory, swap, disk, network, and load average, sampled every 2 seconds by default.',
+  },
+  {
+    key: 'containers',
+    tag: 'COMPOSE',
+    title: 'Containers and Compose',
+    body: 'Group by Compose project, control lifecycle, and inspect mounts, networks, and masked env vars.',
+  },
+  {
+    key: 'logs',
+    tag: 'STREAM',
+    title: 'Live logs',
+    body: 'Searchable stdout and stderr from any container, streamed as it happens.',
+  },
+  {
+    key: 'terminal',
+    tag: 'PTY',
+    title: 'Container terminal',
+    body: 'An xterm.js PTY inside the running container, over the same encrypted channel.',
+  },
+  {
+    key: 'images',
+    tag: 'REGISTRY',
+    title: 'Images',
+    body: 'Pull with live layer progress, then tag, inspect, or prune without leaving the app.',
+  },
+  {
+    key: 'volumes',
+    tag: 'STORAGE',
+    title: 'Volumes and networks',
+    body: 'Create, inspect, and prune the storage volumes and bridge networks behind the stack.',
+  },
+];
+---
+
+<section class="border-y border-border bg-surface/40">
+  <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">Full host surface</p>
+      <h2 class="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-fg">
+        <span class="block">Everything the host</span>
+        <span class="block text-fg-muted">can tell you.</span>
+      </h2>
+      <p class="mx-auto mt-4 max-w-[50ch] text-base leading-relaxed text-fg-muted">
+        Containers, Compose stacks, images, volumes, logs, and an interactive shell in one native
+        window.
+      </p>
+    </div>
+
+    <ul class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {capabilities.map((cap) => (
+        <li class="surface-ring flex flex-col justify-between rounded-[20px] bg-surface p-2">
+          <!-- Miniature dark console preview -->
+          <div
+            class="on-console console-ring flex h-36 flex-col justify-between overflow-hidden rounded-[12px] bg-console p-3.5 font-mono text-xs text-console-muted"
+            aria-hidden="true"
+          >
+            {cap.key === 'host' && (
+              <>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-console-fg">
+                    <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
+                    Live · 2s
+                  </span>
+                  <span class="tabular-nums text-console-accent">23.6% CPU</span>
+                </div>
+                <svg viewBox="0 0 220 52" class="h-14 w-full" fill="none">
+                  <path
+                    d="M0 40 L28 38 L56 39 L84 36 L112 37 L140 34 L168 35 L196 31 L220 30"
+                    stroke="#38bdf8"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M0 24 L28 24 L56 23 L84 22 L112 22 L140 21 L168 20 L196 20 L220 19"
+                    stroke="#818cf8"
+                    stroke-width="1.5"
+                    stroke-dasharray="3 3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <div class="flex items-center justify-between border-t border-console-border pt-2 tabular-nums">
+                  <span>MEM 49.7%</span>
+                  <span>LOAD 0.95</span>
+                </div>
+              </>
+            )}
+
+            {cap.key === 'containers' && (
+              <>
+                <div class="flex items-center justify-between border-b border-console-border pb-2">
+                  <span class="text-console-fg">stack / production</span>
+                  <span class="text-console-success">3 running</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1 text-console-fg">
+                    <span class="flex items-center gap-1.5">
+                      <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
+                      api-gateway
+                    </span>
+                    <span class="tabular-nums text-console-subtle">:8080</span>
+                  </div>
+                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
+                    <span class="flex items-center gap-1.5 text-console-fg">
+                      <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
+                      postgres-16
+                    </span>
+                    <span class="text-console-accent">healthy</span>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {cap.key === 'logs' && (
+              <>
+                <div class="flex items-center justify-between border-b border-console-border pb-2">
+                  <span class="text-console-fg">stdout / stderr</span>
+                  <span class="text-console-accent">filter: 200</span>
+                </div>
+                <div class="space-y-1 leading-tight tabular-nums">
+                  <p class="truncate">
+                    <span class="text-console-subtle">20:07:04</span>{' '}
+                    <span class="text-console-success">GET</span> /health 200 1.2ms
+                  </p>
+                  <p class="truncate">
+                    <span class="text-console-subtle">20:07:06</span>{' '}
+                    <span class="text-console-success">POST</span> /v1/sync 200 4.8ms
+                  </p>
+                  <p class="truncate">
+                    <span class="text-console-subtle">20:07:08</span>{' '}
+                    <span class="text-console-accent">INFO</span> pool ready (4/16)
+                  </p>
+                </div>
+              </>
+            )}
+
+            {cap.key === 'terminal' && (
+              <>
+                <div class="flex items-center justify-between border-b border-console-border pb-2">
+                  <span class="text-console-fg">xterm.js PTY</span>
+                  <span class="text-console-subtle">/bin/sh</span>
+                </div>
+                <div class="space-y-1 leading-snug">
+                  <p class="truncate text-console-fg">
+                    <span class="text-console-accent">root@api:/app#</span> ss -tlnp
+                  </p>
+                  <p class="truncate text-console-muted">LISTEN 0 4096 *:8080 *:*</p>
+                  <p class="truncate text-console-fg">
+                    <span class="text-console-accent">root@api:/app#</span>{' '}
+                    <span class="inline-block h-3 w-1.5 bg-console-accent align-middle" />
+                  </p>
+                </div>
+              </>
+            )}
+
+            {cap.key === 'images' && (
+              <>
+                <div class="flex items-center justify-between">
+                  <span class="truncate text-console-fg">caddy:2.8-alpine</span>
+                  <span class="tabular-nums text-console-accent">78%</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="h-1.5 overflow-hidden rounded-full bg-console-raised">
+                    <div class="h-full w-4/5 rounded-full bg-console-accent" />
+                  </div>
+                  <div class="flex justify-between tabular-nums text-console-subtle">
+                    <span>sha256:9f4c...</span>
+                    <span>38.2 / 49.0 MiB</span>
+                  </div>
+                </div>
+                <div class="border-t border-console-border pt-2 text-console-muted">
+                  4 layers verified
+                </div>
+              </>
+            )}
+
+            {cap.key === 'volumes' && (
+              <>
+                <div class="flex items-center justify-between border-b border-console-border pb-2">
+                  <span class="text-console-fg">bridge / volumes</span>
+                  <span class="text-console-subtle">3 active</span>
+                </div>
+                <div class="space-y-1.5 tabular-nums">
+                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
+                    <span class="text-console-fg">app_net</span>
+                    <span class="text-console-accent">172.18.0.0/16</span>
+                  </div>
+                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
+                    <span class="text-console-fg">pg_data</span>
+                    <span class="text-console-muted">local</span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div class="p-4 pt-4">
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="text-[15px] font-semibold tracking-tight text-fg">{cap.title}</h3>
+              <span class="font-mono text-xs text-fg-subtle">{cap.tag}</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{cap.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

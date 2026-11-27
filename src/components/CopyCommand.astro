@@ -3,24 +3,61 @@ interface Props {
   command: string;
   label: string;
   prompt?: string;
+  compact?: boolean;
 }
 
-const { command, label, prompt = '$' } = Astro.props;
+const { command, label, prompt = '$', compact = false } = Astro.props;
 ---
 
-<div class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5 font-mono text-xs text-fg">
-  <div class="min-w-0 overflow-x-auto whitespace-nowrap">
-    <span class="mr-2 select-none text-fg-subtle" aria-hidden="true">
+<div
+  class:list={[
+    'console-ring flex items-center justify-between gap-3 rounded-[14px] bg-console-raised p-1.5 ps-4 font-mono text-[13px] leading-relaxed text-console-fg',
+    compact ? 'py-1.5' : 'py-2',
+  ]}
+>
+  <code class="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
+    <span class="me-2 select-none text-console-subtle" aria-hidden="true">
       {prompt}
     </span>
-    <code>{command}</code>
-  </div>
+    <span data-command-text>{command}</span>
+  </code>
   <button
     type="button"
     data-copy-command={command}
     aria-label={`Copy ${label} command`}
-    class="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 font-sans text-xs font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+    class="group press-scale console-ring inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-console ps-3 pe-3.5 font-sans text-xs font-medium text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
   >
+    <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="copy-icon-state scale-100 opacity-100 blur-0 group-data-[copied=true]:scale-[0.25] group-data-[copied=true]:opacity-0 group-data-[copied=true]:blur-[4px]"
+      >
+        <rect x="9" y="9" width="11" height="11" rx="1.5"></rect>
+        <path d="M5 15V5a1 1 0 0 1 1-1h10"></path>
+      </svg>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="copy-icon-state absolute inset-0 scale-[0.25] opacity-0 blur-[4px] group-data-[copied=true]:scale-100 group-data-[copied=true]:opacity-100 group-data-[copied=true]:blur-0"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+    </span>
     <span data-copy-text>Copy</span>
   </button>
 </div>

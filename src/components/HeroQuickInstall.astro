@@ -1,0 +1,144 @@
+---
+const macCmd = 'brew install --cask panharoth06/tap/hako';
+const winCmd =
+  'scoop bucket add panharoth06 https://github.com/Panharoth06/scoop-bucket; scoop install hako';
+const linuxCmd =
+  'curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh';
+---
+
+<div
+  class="mt-8 flex flex-col items-center gap-5"
+  data-hero-install
+  data-mac-cmd={macCmd}
+  data-win-cmd={winCmd}
+  data-linux-cmd={linuxCmd}
+>
+  <div class="flex flex-wrap items-center justify-center gap-3">
+    <a
+      href="#install"
+      data-hero-cta
+      class="press-scale inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary ps-5 pe-4.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
+    >
+      <span data-hero-cta-label>Install for macOS</span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14"></path>
+        <path d="m19 12-7 7-7-7"></path>
+      </svg>
+    </a>
+
+    <a
+      href="/docs/getting-started"
+      class="press-scale surface-ring-interactive inline-flex min-h-11 items-center rounded-xl bg-surface px-5 text-sm font-medium text-fg hover:bg-surface-muted"
+    >
+      Read the docs
+    </a>
+  </div>
+
+  <div class="w-full max-w-2xl">
+    <div class="on-console console-stage flex flex-col gap-1.5 rounded-2xl bg-console p-1.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex min-h-10 min-w-0 flex-1 items-baseline gap-2.5 rounded-[10px] bg-console-raised px-3.5 py-2 font-mono text-[13px] leading-relaxed text-console-fg">
+        <span class="select-none text-console-subtle" data-hero-prompt aria-hidden="true">
+          $
+        </span>
+        <code
+          class="min-w-0 flex-1 whitespace-pre-wrap text-start [overflow-wrap:anywhere]"
+          data-hero-cmd-text
+        >
+          {macCmd}
+        </code>
+      </div>
+
+      <div class="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          data-copy-command={macCmd}
+          data-hero-copy
+          aria-label="Copy macOS install command"
+          class="group press-scale console-ring inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-console-raised ps-3 pe-3.5 font-sans text-xs font-medium text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
+        >
+          <span
+            class="relative inline-flex h-3.5 w-3.5 items-center justify-center"
+            aria-hidden="true"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="copy-icon-state scale-100 opacity-100 blur-0 group-data-[copied=true]:scale-[0.25] group-data-[copied=true]:opacity-0 group-data-[copied=true]:blur-[4px]"
+            >
+              <rect x="9" y="9" width="11" height="11" rx="1.5"></rect>
+              <path d="M5 15V5a1 1 0 0 1 1-1h10"></path>
+            </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="copy-icon-state absolute inset-0 scale-[0.25] opacity-0 blur-[4px] group-data-[copied=true]:scale-100 group-data-[copied=true]:opacity-100 group-data-[copied=true]:blur-0"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+          </span>
+          <span data-copy-text>Copy</span>
+        </button>
+
+        <a
+          href="#install"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-[10px] px-3 font-mono text-xs text-console-muted transition-colors duration-150 hover:bg-console-raised hover:text-console-fg"
+        >
+          More
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const os = document.documentElement.dataset.os;
+    if (os !== 'windows' && os !== 'linux') return;
+    document.querySelectorAll('[data-hero-install]').forEach((root) => {
+      const cmd =
+        os === 'windows' ? root.getAttribute('data-win-cmd') : root.getAttribute('data-linux-cmd');
+      const labelText = os === 'windows' ? 'Install for Windows' : 'Install for Linux';
+      const ariaText =
+        os === 'windows' ? 'Copy Windows install command' : 'Copy Linux install command';
+      const promptText = os === 'windows' ? '>' : '$';
+
+      const ctaLabel = root.querySelector('[data-hero-cta-label]');
+      const cmdText = root.querySelector('[data-hero-cmd-text]');
+      const promptEl = root.querySelector('[data-hero-prompt]');
+      const copyBtn = root.querySelector('[data-hero-copy]');
+
+      if (ctaLabel) ctaLabel.textContent = labelText;
+      if (cmdText && cmd) cmdText.textContent = cmd;
+      if (promptEl) promptEl.textContent = promptText;
+      if (copyBtn && cmd) {
+        copyBtn.setAttribute('data-copy-command', cmd);
+        copyBtn.setAttribute('aria-label', ariaText);
+      }
+    });
+  })();
+</script>
