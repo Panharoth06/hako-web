@@ -1,0 +1,91 @@
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-2.5 text-fg-muted transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-fg"
+>
+  <span class="theme-toggle__for-light items-center gap-1.5">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.93 4.93 1.41 1.41"></path>
+      <path d="m17.66 17.66 1.41 1.41"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.34 17.66-1.41 1.41"></path>
+      <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+    <span class="visually-hidden">Switch to light theme</span>
+  </span>
+  <span class="theme-toggle__for-dark items-center gap-1.5">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+    <span class="visually-hidden">Switch to dark theme</span>
+  </span>
+</button>
+
+<script>
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getStoredScheme(): 'light' | 'dark' | null {
+    try {
+      const value = localStorage.getItem('color-scheme');
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applyScheme(stored: 'light' | 'dark' | null): void {
+    meta?.setAttribute('content', stored ?? 'light dark');
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const systemScheme: 'light' | 'dark' = darkQuery.matches ? 'dark' : 'light';
+    const renderedScheme = getStoredScheme() ?? systemScheme;
+    const target: 'light' | 'dark' = renderedScheme === 'dark' ? 'light' : 'dark';
+
+    try {
+      if (target === systemScheme) {
+        localStorage.removeItem('color-scheme');
+        applyScheme(null);
+      } else {
+        localStorage.setItem('color-scheme', target);
+        applyScheme(target);
+      }
+    } catch {
+      applyScheme(target === systemScheme ? null : target);
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'color-scheme') {
+      applyScheme(getStoredScheme());
+    }
+  });
+</script>

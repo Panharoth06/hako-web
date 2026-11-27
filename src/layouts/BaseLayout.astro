@@ -1,0 +1,139 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@/styles/tokens.css';
+import BrandMark from '@/components/BrandMark.astro';
+import ThemeToggle from '@/components/ThemeToggle.astro';
+import { GITHUB_URL, RELEASES_URL } from '@/lib/releases';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Local-first desktop app for monitoring and managing Docker on remote Linux servers over SSH or direct mTLS.',
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.href;
+const ogImageUrl = Astro.site
+  ? new URL('/images/hako-preview.png', Astro.site).toString()
+  : '/images/hako-preview.png';
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', stored);
+        }
+      } catch {
+        // Ignore storage errors in restricted browsing contexts.
+      }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/brand/hako-symbol-hexagon-eye.svg" />
+    <link rel="icon" type="image/png" href="/brand/hako-symbol-hexagon-eye.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-fg">
+    <a
+      href="#main-heading"
+      class="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-fg"
+    >
+      Skip to content
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-border bg-canvas">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a
+          href="/"
+          class="inline-flex min-h-9 items-center gap-2.5 text-sm font-semibold tracking-tight text-fg"
+        >
+          <BrandMark size={22} />
+          <span>Hako</span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+          <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+            <a
+              href="/docs/getting-started"
+              aria-current={currentPath.startsWith('/docs') ? 'page' : undefined}
+              class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg aria-[current=page]:text-fg"
+            >
+              Docs
+            </a>
+            <a
+              href="/changelog"
+              aria-current={currentPath.startsWith('/changelog') ? 'page' : undefined}
+              class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg aria-[current=page]:text-fg"
+            >
+              Changelog
+            </a>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+            >
+              GitHub
+            </a>
+          </nav>
+
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-canvas">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <BrandMark size={16} class="text-fg-subtle" />
+          <span>Hako · MIT License · Local-first Docker desktop client</span>
+        </div>
+        <nav aria-label="Footer" class="flex flex-wrap items-center gap-4">
+          <a href="/docs/getting-started" class="hover:text-fg">
+            Docs
+          </a>
+          <a href="/changelog" class="hover:text-fg">
+            Changelog
+          </a>
+          <a href={RELEASES_URL} target="_blank" rel="noreferrer" class="hover:text-fg">
+            Releases
+          </a>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer" class="hover:text-fg">
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

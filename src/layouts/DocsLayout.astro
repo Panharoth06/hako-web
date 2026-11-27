@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  currentId: string;
+}
+
+const { title, description, currentId } = Astro.props;
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`${title} · Hako Docs`} description={description}>
+  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-[220px_minmax(0,1fr)]">
+    <aside aria-label="Documentation">
+      <nav aria-label="Docs sidebar" class="sticky top-20 space-y-1">
+        <p class="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+          Documentation
+        </p>
+        <ul class="space-y-1">
+          {docs.map((entry) => {
+            const active = entry.id === currentId;
+            return (
+              <li>
+                <a
+                  href={`/docs/${entry.id}`}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'flex min-h-9 items-center rounded-lg px-2.5 text-sm transition-colors',
+                    active
+                      ? 'border border-border bg-surface font-medium text-fg'
+                      : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+                  ]}
+                >
+                  {entry.data.title}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="min-w-0">
+      <h1 id="main-heading" tabindex="-1" class="text-3xl font-semibold tracking-tight text-fg">
+        {title}
+      </h1>
+      <p class="mt-2 text-base text-fg-muted">{description}</p>
+      <div class="hako-prose mt-8 border-t border-border pt-6">
+        <slot />
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .hako-prose h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--hl-fg);
+  }
+  .hako-prose h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--hl-fg);
+  }
+  .hako-prose p,
+  .hako-prose ul,
+  .hako-prose ol {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--hl-fg-muted);
+  }
+  .hako-prose ul,
+  .hako-prose ol {
+    padding-left: 1.25rem;
+  }
+  .hako-prose ul {
+    list-style-type: disc;
+  }
+  .hako-prose ol {
+    list-style-type: decimal;
+  }
+  .hako-prose li {
+    margin-top: 0.35rem;
+  }
+  .hako-prose strong {
+    font-weight: 600;
+    color: var(--hl-fg);
+  }
+  .hako-prose a {
+    color: var(--hl-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .hako-prose code:not(pre code) {
+    border-radius: 0.375rem;
+    border: 1px solid var(--hl-border);
+    background-color: var(--hl-surface-muted);
+    padding: 0.1rem 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--hl-fg);
+  }
+  .hako-prose pre {
+    margin-top: 1rem;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--hl-border);
+    background-color: var(--hl-surface-muted);
+    padding: 0.9rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--hl-fg);
+  }
+</style>

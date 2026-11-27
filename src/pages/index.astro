@@ -1,0 +1,222 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import InstallTabs from '@/components/InstallTabs.astro';
+import { buildDownloadLinks, getLatestRelease, GITHUB_URL } from '@/lib/releases';
+
+const latest = await getLatestRelease();
+const downloads = buildDownloadLinks(latest.tag);
+
+const features = [
+  {
+    title: 'Zero manual server setup',
+    body: 'Select any host from ~/.ssh/config—including ProxyJump bastions and ssh-agent. Hako uploads hako-agent to ~/.cache/hako/ and exits cleanly on disconnect.',
+  },
+  {
+    title: 'Under 50 MiB on your server',
+    body: 'hako-agent talks directly to /var/run/docker.sock over raw HTTP and reads /proc files without a heavy Docker SDK, bounded by a 36 MiB Go memory limit.',
+  },
+  {
+    title: 'Containers & Compose stacks',
+    body: 'Inspect running and stopped containers grouped by Compose project, control lifecycle actions, and review mounts, networks, and masked environment variables.',
+  },
+  {
+    title: 'Images, volumes & networks',
+    body: 'List, inspect, tag, create, and prune Docker resources—including live layer-by-layer image pull progress.',
+  },
+  {
+    title: 'Live telemetry & logs',
+    body: 'Stream host CPU, memory, swap, disk, load average, and per-container stats alongside searchable real-time stdout/stderr logs.',
+  },
+  {
+    title: 'Interactive container shell',
+    body: 'Open an xterm.js PTY session directly inside any running container over your encrypted SSH or mTLS channel.',
+  },
+];
+
+const specs = [
+  { label: 'Agent RAM ceiling', value: '< 50 MiB', detail: '36 MiB Go soft limit' },
+  { label: 'Desktop stack', value: 'Tauri 2 + Rust', detail: 'Native OS Keychain & SQLite' },
+  { label: 'Server transports', value: 'SSH / mTLS', detail: '--stdio or TLS 1.3 (:9443)' },
+  { label: 'License', value: 'MIT', detail: 'Local-first, zero telemetry' },
+];
+---
+
+<BaseLayout
+  title="Hako · Local-first Docker desktop client for remote Linux servers"
+  description="Monitor and manage Docker on remote Linux servers over SSH auto-bootstrap or direct mTLS—no cloud backend, under 50 MiB server RAM."
+>
+  <!-- Hero & Install -->
+  <section class="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
+    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <a
+          href="/changelog"
+          class="inline-flex min-h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span>Latest release {latest.tag}</span>
+        </a>
+
+        <h1
+          id="main-heading"
+          tabindex="-1"
+          class="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+        >
+          Manage remote Docker without exposing a web panel.
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-fg-muted">
+          Hako runs locally on macOS, Windows, and Linux and connects directly to your servers over
+          SSH or mutual TLS. No cloud relay, no persistent dashboard on every VPS, and under 50 MiB
+          of server memory.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="#install"
+            class="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg transition-colors hover:bg-primary-hover"
+          >
+            Install {latest.tag}
+          </a>
+          <a
+            href="/docs/getting-started"
+            class="inline-flex min-h-10 items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-muted"
+          >
+            Read documentation
+          </a>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+          >
+            View source
+          </a>
+        </div>
+      </div>
+
+      <div id="install" class="lg:col-span-6">
+        <InstallTabs downloads={downloads} />
+      </div>
+    </div>
+
+    <!-- LCP Desktop Preview -->
+    <figure class="mt-12 overflow-hidden rounded-xl border border-border bg-surface">
+      <img
+        src="/images/hako-preview.png"
+        alt="Hako desktop application displaying live Linux host telemetry, agent memory usage, and container status"
+        width="2560"
+        height="1612"
+        fetchpriority="high"
+        class="block h-auto w-full"
+      />
+      <figcaption class="border-t border-border bg-surface px-4 py-2.5 text-xs text-fg-muted">
+        Hako desktop monitoring live host CPU, memory, disk, and agent footprint over SSH.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Key Specs -->
+  <section class="border-y border-border bg-surface">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4">
+      {specs.map((item) => (
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-fg-subtle">{item.label}</p>
+          <p class="mt-1 font-mono text-xl font-semibold text-fg">{item.value}</p>
+          <p class="mt-0.5 text-xs text-fg-muted">{item.detail}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 class="text-2xl font-semibold tracking-tight text-fg">
+        Built for engineers who live in SSH and Docker
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+        Everything runs between your workstation and your Linux host—using native OS credentials,
+        typed gRPC streams, and a static Linux agent binary.
+      </p>
+    </div>
+
+    <ul class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {features.map((feature) => (
+        <li class="rounded-xl border border-border bg-surface p-5">
+          <h3 class="text-sm font-semibold text-fg">{feature.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-fg-muted">{feature.body}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Transport Modes -->
+  <section class="border-t border-border bg-surface">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-semibold tracking-tight text-fg">Two connection modes, one UI</h2>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          Start immediately with SSH auto-bootstrap, or lock down access with a systemd mTLS daemon.
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-canvas p-6">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-semibold text-fg">SSH Auto-Bootstrap</h3>
+            <span class="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-fg-muted">
+              --stdio
+            </span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+            Reads <code class="font-mono text-fg">~/.ssh/config</code>, supports
+            <code class="font-mono text-fg">ProxyJump</code> and
+            <code class="font-mono text-fg">ssh-agent</code>, verifies host keys via
+            <code class="font-mono text-fg">known_hosts</code> TOFU, and streams gRPC over
+            stdin/stdout.
+          </p>
+          <ul class="mt-4 space-y-1.5 text-xs text-fg-muted">
+            <li>• No open firewall ports beyond SSH (22)</li>
+            <li>• Zero lingering agent processes after disconnect</li>
+            <li>• Automatic SHA-256 binary verification on upload</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-border bg-canvas p-6">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-semibold text-fg">Direct mTLS Daemon</h3>
+            <span class="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-fg-muted">
+              :9443
+            </span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+            Run <code class="font-mono text-fg">hako-agent serve</code> as a hardened
+            <code class="font-mono text-fg">systemd</code> service for servers without SSH access or
+            teams needing scoped RBAC roles.
+          </p>
+          <ul class="mt-4 space-y-1.5 text-xs text-fg-muted">
+            <li>• One-time enrollment tokens with viewer, operator, or admin roles</li>
+            <li>• ECDSA P-256 client certificates stored in OS Keychain</li>
+            <li>• Explicit SHA-256 server fingerprint pinning</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-canvas px-6 py-5">
+        <div>
+          <h3 class="text-sm font-semibold text-fg">Signed in-app updates included</h3>
+          <p class="mt-1 text-xs text-fg-muted">
+            Update directly from Settings → About or via Homebrew, Scoop, and the curl installer.
+          </p>
+        </div>
+        <a
+          href="/docs/getting-started"
+          class="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-muted"
+        >
+          Open Getting Started
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

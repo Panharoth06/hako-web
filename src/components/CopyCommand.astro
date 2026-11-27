@@ -1,0 +1,26 @@
+---
+interface Props {
+  command: string;
+  label: string;
+  prompt?: string;
+}
+
+const { command, label, prompt = '$' } = Astro.props;
+---
+
+<div class="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5 font-mono text-xs text-fg">
+  <div class="min-w-0 overflow-x-auto whitespace-nowrap">
+    <span class="mr-2 select-none text-fg-subtle" aria-hidden="true">
+      {prompt}
+    </span>
+    <code>{command}</code>
+  </div>
+  <button
+    type="button"
+    data-copy-command={command}
+    aria-label={`Copy ${label} command`}
+    class="inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 font-sans text-xs font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+  >
+    <span data-copy-text>Copy</span>
+  </button>
+</div>

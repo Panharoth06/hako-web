@@ -1,0 +1,8 @@
+{
+  "tag": "v0.1.0",
+  "version": "0.1.0",
+  "name": "Hako v0.1.0",
+  "publishedAt": "2026-11-27T14:30:00Z",
+  "url": "https://github.com/Panharoth06/hako/releases/tag/v0.1.0",
+  "notes": "Initial cross-platform release with SSH auto-bootstrap (--stdio), direct mTLS (:9443), host and container telemetry, live logs, interactive terminal, and signed in-app auto-updates."
+}
