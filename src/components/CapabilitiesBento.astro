@@ -1,211 +1,1038 @@
 ---
-const capabilities = [
-  {
-    key: 'host',
-    tag: 'TELEMETRY',
-    title: 'Host telemetry',
-    body: 'CPU, memory, swap, disk, network, and load average, sampled every 2 seconds by default.',
-  },
+import ScrollReveal from '@/components/ScrollReveal.astro';
+import ShinyText from '@/components/ShinyText.astro';
+
+interface Capability {
+  key: 'containers' | 'logs' | 'host' | 'images' | 'volumes' | 'terminal';
+  title: string;
+  body: string;
+  spanClass: string;
+  diagramClass: string;
+}
+
+const capabilities: Capability[] = [
   {
     key: 'containers',
-    tag: 'COMPOSE',
-    title: 'Containers and Compose',
-    body: 'Group by Compose project, control lifecycle, and inspect mounts, networks, and masked env vars.',
+    title: 'Containers & Compose',
+    body: 'Compose stacks, mounts, and ports.',
+    spanClass: 'sm:col-span-2 lg:col-span-2',
+    diagramClass: 'h-44',
   },
   {
     key: 'logs',
-    tag: 'STREAM',
     title: 'Live logs',
-    body: 'Searchable stdout and stderr from any container, streamed as it happens.',
+    body: 'Real-time stdout and stderr.',
+    spanClass: 'sm:col-span-1 lg:col-span-1 lg:row-span-2',
+    diagramClass: 'h-44 lg:h-auto lg:flex-1 flex-col justify-between gap-2.5 lg:gap-3',
   },
   {
-    key: 'terminal',
-    tag: 'PTY',
-    title: 'Container terminal',
-    body: 'An xterm.js PTY inside the running container, over the same encrypted channel.',
+    key: 'host',
+    title: 'Host telemetry',
+    body: 'CPU, memory, disk, and network every 2s.',
+    spanClass: 'sm:col-span-1 lg:col-span-1',
+    diagramClass: 'h-44',
   },
   {
     key: 'images',
-    tag: 'REGISTRY',
     title: 'Images',
-    body: 'Pull with live layer progress, then tag, inspect, or prune without leaving the app.',
+    body: 'Pull layers, tag, or prune.',
+    spanClass: 'sm:col-span-1 lg:col-span-1',
+    diagramClass: 'h-44',
   },
   {
     key: 'volumes',
-    tag: 'STORAGE',
-    title: 'Volumes and networks',
-    body: 'Create, inspect, and prune the storage volumes and bridge networks behind the stack.',
+    title: 'Volumes & networks',
+    body: 'Storage mounts and bridge subnets.',
+    spanClass: 'sm:col-span-1 lg:col-span-1',
+    diagramClass: 'h-44',
+  },
+  {
+    key: 'terminal',
+    title: 'Container terminal',
+    body: 'Embedded xterm.js shell over the same link.',
+    spanClass: 'sm:col-span-2 lg:col-span-2',
+    diagramClass: 'h-44',
+  },
+];
+
+const wideTicks = [80, 160, 260, 360, 440];
+
+const stackTicks = Array.from({ length: 12 }, (_, idx) => {
+  const rad = (idx * 30 * Math.PI) / 180;
+  return {
+    x1: Number((84 + Math.cos(rad) * 26).toFixed(2)),
+    y1: Number((80 + Math.sin(rad) * 26).toFixed(2)),
+    x2: Number((84 + Math.cos(rad) * 31).toFixed(2)),
+    y2: Number((80 + Math.sin(rad) * 31).toFixed(2)),
+  };
+});
+
+const ptyTicks = Array.from({ length: 12 }, (_, idx) => {
+  const rad = (idx * 30 * Math.PI) / 180;
+  return {
+    x1: Number((76 + Math.cos(rad) * 25).toFixed(2)),
+    y1: Number((80 + Math.sin(rad) * 25).toFixed(2)),
+    x2: Number((76 + Math.cos(rad) * 30).toFixed(2)),
+    y2: Number((80 + Math.sin(rad) * 30).toFixed(2)),
+  };
+});
+
+const logLines = [
+  {
+    time: '20:07:04',
+    level: 'GET',
+    levelTone: 'text-console-success',
+    message: '/health 200',
+    extra: false,
+  },
+  {
+    time: '20:07:06',
+    level: 'POST',
+    levelTone: 'text-console-success',
+    message: '/v1/sync 200',
+    extra: false,
+  },
+  {
+    time: '20:07:08',
+    level: 'INFO',
+    levelTone: 'text-console-accent',
+    message: 'pool ready 4/16',
+    extra: false,
+  },
+  {
+    time: '20:07:09',
+    level: 'WARN',
+    levelTone: 'text-console-warning',
+    message: 'slow query 42ms',
+    extra: true,
+  },
+  {
+    time: '20:07:11',
+    level: 'GET',
+    levelTone: 'text-console-success',
+    message: '/metrics 200',
+    extra: true,
+  },
+  {
+    time: '20:07:13',
+    level: 'INFO',
+    levelTone: 'text-console-accent',
+    message: 'tls handshake ok',
+    extra: true,
+  },
+  {
+    time: '20:07:15',
+    level: 'GET',
+    levelTone: 'text-console-success',
+    message: '/v1/jobs 200',
+    extra: true,
+  },
+  {
+    time: '20:07:17',
+    level: 'INFO',
+    levelTone: 'text-console-accent',
+    message: 'checkpoint flushed',
+    extra: true,
   },
 ];
 ---
 
-<section class="border-y border-border bg-surface/40">
-  <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+<section class="overflow-x-clip">
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
     <div class="mx-auto max-w-2xl text-center">
-      <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">Full host surface</p>
-      <h2 class="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-fg">
-        <span class="block">Everything the host</span>
-        <span class="block text-fg-muted">can tell you.</span>
-      </h2>
-      <p class="mx-auto mt-4 max-w-[50ch] text-base leading-relaxed text-fg-muted">
-        Containers, Compose stacks, images, volumes, logs, and an interactive shell in one native
-        window.
+      <p data-text-fade class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
+        <ShinyText
+          color="#38bdf8"
+          shineColor="#e0f2fe"
+          lightColor="#0369a1"
+          lightShineColor="#38bdf8"
+          trigger="view"
+          speed={1.8}
+        >
+          Capabilities
+        </ShinyText>
       </p>
+      <ScrollReveal
+        as="h2"
+        highlightColor={null}
+        mode="scrub"
+        splitBy="words"
+        effect="fade"
+        stagger={0.05}
+        duration={0.8}
+        smoothing={0}
+        baseOpacity={0.1}
+        baseRotation={0}
+        baseOffset={0}
+        enableBlur={true}
+        blurStrength={4}
+        containerClassName="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-fg"
+      >
+        Everything Docker needs.
+      </ScrollReveal>
     </div>
 
-    <ul class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <ul class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {capabilities.map((cap) => (
-        <li class="surface-ring flex flex-col justify-between rounded-[20px] bg-surface p-2">
-          <!-- Miniature dark console preview -->
-          <div
-            class="on-console console-ring flex h-36 flex-col justify-between overflow-hidden rounded-[12px] bg-console p-3.5 font-mono text-xs text-console-muted"
-            aria-hidden="true"
-          >
-            {cap.key === 'host' && (
-              <>
-                <div class="flex items-center justify-between">
-                  <span class="flex items-center gap-1.5 text-console-fg">
-                    <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
-                    Live · 2s
-                  </span>
-                  <span class="tabular-nums text-console-accent">23.6% CPU</span>
-                </div>
-                <svg viewBox="0 0 220 52" class="h-14 w-full" fill="none">
+        <li class={`surface-ring flex overflow-hidden rounded-[20px] bg-surface ${cap.spanClass}`}>
+          <div class="flex w-full flex-col gap-5 p-5 sm:p-6">
+            {/* Dotted-background console plate */}
+            <div
+              aria-hidden="true"
+              class={`on-console console-ring flex items-center justify-center overflow-hidden rounded-[14px] bg-console bg-[radial-gradient(var(--hl-console-border)_1px,transparent_1px)] bg-size-[12px_12px] p-3.5 ${cap.diagramClass}`}
+            >
+              {cap.key === 'containers' && (
+                <svg viewBox="0 0 520 160" class="h-full w-full" fill="none">
+                  {/* Cartographic frame & scale ticks */}
                   <path
-                    d="M0 40 L28 38 L56 39 L84 36 L112 37 L140 34 L168 35 L196 31 L220 30"
-                    stroke="#38bdf8"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
+                    d="M14 24 V14 H24 M496 14 H506 V24 M14 136 V146 H24 M496 146 H506 V136"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
                   />
+                  {wideTicks.map((x) => (
+                    <>
+                      <line
+                        x1={x}
+                        y1="15"
+                        x2={x}
+                        y2="19"
+                        stroke="var(--hl-console-border)"
+                        stroke-width="1"
+                      />
+                      <line
+                        x1={x}
+                        y1="141"
+                        x2={x}
+                        y2="145"
+                        stroke="var(--hl-console-border)"
+                        stroke-width="1"
+                      />
+                    </>
+                  ))}
+
+                  {/* Fan-out conduits */}
                   <path
-                    d="M0 24 L28 24 L56 23 L84 22 L112 22 L140 21 L168 20 L196 20 L220 19"
-                    stroke="#818cf8"
-                    stroke-width="1.5"
+                    d="M119 80 C182 80 198 36 254 36"
+                    stroke="var(--hl-console-subtle)"
+                    stroke-width="1.25"
+                  />
+                  <path d="M119 80 L254 80" stroke="var(--hl-console-subtle)" stroke-width="1.25" />
+                  <path
+                    d="M119 80 C182 80 198 124 254 124"
+                    stroke="var(--hl-console-subtle)"
+                    stroke-width="1.25"
+                  />
+
+                  {/* Animated pulses */}
+                  <circle
+                    cx="119"
+                    cy="80"
+                    r="2.75"
+                    fill="var(--hl-console-accent)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="2.4s"
+                      repeatCount="indefinite"
+                      path="M0 0 C63 0 79 -44 135 -44"
+                    />
+                  </circle>
+                  <circle
+                    cx="119"
+                    cy="80"
+                    r="2.75"
+                    fill="var(--hl-console-fg)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="2.1s"
+                      begin="-1.4s"
+                      repeatCount="indefinite"
+                      path="M0 0 L135 0"
+                    />
+                  </circle>
+                  <circle
+                    cx="119"
+                    cy="80"
+                    r="2.75"
+                    fill="var(--hl-console-accent)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="2.7s"
+                      begin="-1.7s"
+                      repeatCount="indefinite"
+                      path="M0 0 C63 0 79 44 135 44"
+                    />
+                  </circle>
+
+                  {/* Compose stack instrument ring */}
+                  <circle
+                    cx="84"
+                    cy="80"
+                    r="35"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                    stroke-dasharray="2 4"
+                  />
+                  <circle
+                    cx="84"
+                    cy="80"
+                    r="22"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-fg)"
+                    stroke-width="1.25"
+                  />
+                  {stackTicks.map((t) => (
+                    <line
+                      x1={t.x1}
+                      y1={t.y1}
+                      x2={t.x2}
+                      y2={t.y2}
+                      stroke="var(--hl-console-subtle)"
+                      stroke-width="1"
+                    />
+                  ))}
+                  <text
+                    x="84"
+                    y="83"
+                    text-anchor="middle"
+                    fill="var(--hl-console-fg)"
+                    class="font-mono text-[9px] font-medium uppercase"
+                  >
+                    prod
+                  </text>
+                  <circle cx="119" cy="80" r="3" fill="var(--hl-console-fg)" />
+
+                  {/* Service strata */}
+                  <rect
+                    x="254"
+                    y="22"
+                    width="228"
+                    height="28"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <circle cx="269" cy="36" r="2.75" fill="var(--hl-console-success)" />
+                  <text x="280" y="39.5" fill="var(--hl-console-fg)" class="font-mono text-[10px]">
+                    api-gateway
+                  </text>
+                  <text
+                    x="468"
+                    y="39.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    :8080
+                  </text>
+
+                  <rect
+                    x="254"
+                    y="66"
+                    width="228"
+                    height="28"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-accent)"
+                    stroke-width="1.25"
+                  />
+                  <circle cx="269" cy="80" r="2.75" fill="var(--hl-console-accent)" />
+                  <text x="280" y="83.5" fill="var(--hl-console-fg)" class="font-mono text-[10px]">
+                    postgres-16
+                  </text>
+                  <text
+                    x="468"
+                    y="83.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    healthy
+                  </text>
+
+                  <rect
+                    x="254"
+                    y="110"
+                    width="228"
+                    height="28"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <circle cx="269" cy="124" r="2.75" fill="var(--hl-console-success)" />
+                  <text x="280" y="127.5" fill="var(--hl-console-fg)" class="font-mono text-[10px]">
+                    redis-7
+                  </text>
+                  <text
+                    x="468"
+                    y="127.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    running
+                  </text>
+                </svg>
+              )}
+
+              {cap.key === 'logs' && (
+                <>
+                  <svg
+                    viewBox="0 0 260 40"
+                    class="h-7 w-full max-w-[260px] shrink-0 lg:h-auto lg:max-w-none"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 18 V10 H20 M240 10 H248 V18"
+                      stroke="var(--hl-console-border)"
+                      stroke-width="1"
+                    />
+                    <path
+                      d="M40 14 L106 22 M40 30 L106 22 M130 22 L176 22"
+                      stroke="var(--hl-console-subtle)"
+                      stroke-width="1.25"
+                    />
+                    <circle
+                      cx="130"
+                      cy="22"
+                      r="2.5"
+                      fill="var(--hl-console-accent)"
+                      class="motion-reduce:hidden"
+                    >
+                      <animateMotion dur="1.5s" repeatCount="indefinite" path="M0 0 L46 0" />
+                    </circle>
+                    <circle
+                      cx="34"
+                      cy="14"
+                      r="5"
+                      fill="var(--hl-console-raised)"
+                      stroke="var(--hl-console-fg)"
+                      stroke-width="1.25"
+                    />
+                    <circle
+                      cx="34"
+                      cy="30"
+                      r="5"
+                      fill="var(--hl-console-raised)"
+                      stroke="var(--hl-console-muted)"
+                      stroke-width="1.25"
+                    />
+                    <polygon
+                      points="118,11 130,22 118,33 106,22"
+                      fill="var(--hl-console-raised)"
+                      stroke="var(--hl-console-accent)"
+                      stroke-width="1.25"
+                    />
+                    <rect
+                      x="176"
+                      y="12"
+                      width="60"
+                      height="20"
+                      rx="4"
+                      fill="var(--hl-console-raised)"
+                      stroke="var(--hl-border-strong-dark)"
+                      stroke-width="1.25"
+                    />
+                    <text
+                      x="206"
+                      y="25"
+                      text-anchor="middle"
+                      fill="var(--hl-console-muted)"
+                      class="font-mono text-[8.5px] uppercase tracking-[0.06em]"
+                    >
+                      stdout
+                    </text>
+                  </svg>
+
+                  <div class="w-full space-y-1 font-mono text-[10.5px] leading-tight tabular-nums sm:text-[11px] lg:space-y-1.5 lg:leading-normal">
+                    {logLines.map((line) => (
+                      <div
+                        class={`${line.extra ? 'hidden lg:flex' : 'flex'} items-center justify-between gap-2 rounded border border-console-border bg-console-raised px-2 py-0.5 sm:px-2.5 lg:py-1`}
+                      >
+                        <p class="truncate text-console-muted">
+                          <span class="text-console-subtle">{line.time}</span>{' '}
+                          <span class={line.levelTone}>{line.level}</span>{' '}
+                          <span class="text-console-fg">{line.message}</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div class="hidden w-full items-center justify-between border-t border-console-border pt-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-console-subtle lg:flex">
+                    <span class="inline-flex items-center gap-1.5 text-console-muted">
+                      <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
+                      Stream
+                    </span>
+                    <span>200</span>
+                  </div>
+                </>
+              )}
+
+              {cap.key === 'host' && (
+                <svg viewBox="0 0 260 156" class="h-full w-full max-w-[280px]" fill="none">
+                  {/* Cartographic corner brackets & Y-axis ticks */}
+                  <path
+                    d="M12 22 V12 H22 M238 12 H248 V22 M12 134 V144 H22 M238 144 H248 V134"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                  />
+                  {[48, 70, 92, 114].map((y) => (
+                    <line
+                      x1="14"
+                      y1={y}
+                      x2="19"
+                      y2={y}
+                      stroke="var(--hl-console-border)"
+                      stroke-width="1"
+                    />
+                  ))}
+
+                  {/* Calibrated header */}
+                  <circle cx="28" cy="28" r="2.5" fill="var(--hl-console-success)" />
+                  <text
+                    x="36"
+                    y="31"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[8.5px] uppercase tracking-[0.12em]"
+                  >
+                    2s interval
+                  </text>
+                  <text
+                    x="234"
+                    y="31"
+                    text-anchor="end"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    CPU 23.6%
+                  </text>
+
+                  {/* Guide gridlines */}
+                  <line
+                    x1="24"
+                    y1="56"
+                    x2="236"
+                    y2="56"
+                    stroke="var(--hl-console-border)"
+                    stroke-dasharray="2 3"
+                  />
+                  <line
+                    x1="24"
+                    y1="82"
+                    x2="236"
+                    y2="82"
+                    stroke="var(--hl-console-border)"
+                    stroke-dasharray="2 3"
+                  />
+                  <line
+                    x1="24"
+                    y1="108"
+                    x2="236"
+                    y2="108"
+                    stroke="var(--hl-console-border)"
+                    stroke-dasharray="2 3"
+                  />
+
+                  {/* Memory trace */}
+                  <path
+                    d="M28 66 L58 66 L88 63 L118 62 L148 61 L178 58 L208 57 L232 55"
+                    stroke="var(--hl-console-subtle)"
+                    stroke-width="1.25"
                     stroke-dasharray="3 3"
                     stroke-linecap="round"
                   />
+
+                  {/* CPU trace */}
+                  <path
+                    d="M28 102 L58 98 L88 100 L118 89 L148 92 L178 78 L208 81 L232 66"
+                    stroke="var(--hl-console-accent)"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="232" cy="66" r="3" fill="var(--hl-console-accent)" />
+                  <circle
+                    cx="28"
+                    cy="102"
+                    r="2.75"
+                    fill="var(--hl-console-fg)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="2.8s"
+                      repeatCount="indefinite"
+                      path="M0 0 L30 -4 L60 -2 L90 -13 L120 -10 L150 -24 L180 -21 L204 -36"
+                    />
+                  </circle>
+
+                  {/* Footer coordinates */}
+                  <text x="24" y="130" fill="var(--hl-console-muted)" class="font-mono text-[9px]">
+                    MEM 49.7%
+                  </text>
+                  <text
+                    x="236"
+                    y="130"
+                    text-anchor="end"
+                    fill="var(--hl-console-muted)"
+                    class="font-mono text-[9px]"
+                  >
+                    LOAD 0.95
+                  </text>
                 </svg>
-                <div class="flex items-center justify-between border-t border-console-border pt-2 tabular-nums">
-                  <span>MEM 49.7%</span>
-                  <span>LOAD 0.95</span>
-                </div>
-              </>
-            )}
+              )}
 
-            {cap.key === 'containers' && (
-              <>
-                <div class="flex items-center justify-between border-b border-console-border pb-2">
-                  <span class="text-console-fg">stack / production</span>
-                  <span class="text-console-success">3 running</span>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1 text-console-fg">
-                    <span class="flex items-center gap-1.5">
-                      <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
-                      api-gateway
-                    </span>
-                    <span class="tabular-nums text-console-subtle">:8080</span>
-                  </div>
-                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
-                    <span class="flex items-center gap-1.5 text-console-fg">
-                      <span class="h-1.5 w-1.5 rounded-full bg-console-success" />
-                      postgres-16
-                    </span>
-                    <span class="text-console-accent">healthy</span>
-                  </div>
-                </div>
-              </>
-            )}
+              {cap.key === 'images' && (
+                <svg viewBox="0 0 260 156" class="h-full w-full max-w-[280px]" fill="none">
+                  <defs>
+                    <clipPath id="hako-img-layer-clip">
+                      <rect x="34" y="60" width="192" height="22" rx="5" />
+                    </clipPath>
+                  </defs>
+                  {/* Cartographic corner brackets */}
+                  <path
+                    d="M12 22 V12 H22 M238 12 H248 V22 M12 134 V144 H22 M238 144 H248 V134"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                  />
 
-            {cap.key === 'logs' && (
-              <>
-                <div class="flex items-center justify-between border-b border-console-border pb-2">
-                  <span class="text-console-fg">stdout / stderr</span>
-                  <span class="text-console-accent">filter: 200</span>
-                </div>
-                <div class="space-y-1 leading-tight tabular-nums">
-                  <p class="truncate">
-                    <span class="text-console-subtle">20:07:04</span>{' '}
-                    <span class="text-console-success">GET</span> /health 200 1.2ms
-                  </p>
-                  <p class="truncate">
-                    <span class="text-console-subtle">20:07:06</span>{' '}
-                    <span class="text-console-success">POST</span> /v1/sync 200 4.8ms
-                  </p>
-                  <p class="truncate">
-                    <span class="text-console-subtle">20:07:08</span>{' '}
-                    <span class="text-console-accent">INFO</span> pool ready (4/16)
-                  </p>
-                </div>
-              </>
-            )}
+                  {/* Pull stem */}
+                  <path d="M130 42 L130 60" stroke="var(--hl-console-subtle)" stroke-width="1.25" />
+                  <circle
+                    cx="130"
+                    cy="42"
+                    r="2.5"
+                    fill="var(--hl-console-accent)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion dur="1.8s" repeatCount="indefinite" path="M0 0 L0 18" />
+                  </circle>
 
-            {cap.key === 'terminal' && (
-              <>
-                <div class="flex items-center justify-between border-b border-console-border pb-2">
-                  <span class="text-console-fg">xterm.js PTY</span>
-                  <span class="text-console-subtle">/bin/sh</span>
-                </div>
-                <div class="space-y-1 leading-snug">
-                  <p class="truncate text-console-fg">
-                    <span class="text-console-accent">root@api:/app#</span> ss -tlnp
-                  </p>
-                  <p class="truncate text-console-muted">LISTEN 0 4096 *:8080 *:*</p>
-                  <p class="truncate text-console-fg">
-                    <span class="text-console-accent">root@api:/app#</span>{' '}
-                    <span class="inline-block h-3 w-1.5 bg-console-accent align-middle" />
-                  </p>
-                </div>
-              </>
-            )}
+                  {/* Image tag capsule */}
+                  <rect
+                    x="56"
+                    y="18"
+                    width="148"
+                    height="24"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-fg)"
+                    stroke-width="1.25"
+                  />
+                  <text
+                    x="130"
+                    y="33.5"
+                    text-anchor="middle"
+                    fill="var(--hl-console-fg)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    caddy:2.8-alpine
+                  </text>
 
-            {cap.key === 'images' && (
-              <>
-                <div class="flex items-center justify-between">
-                  <span class="truncate text-console-fg">caddy:2.8-alpine</span>
-                  <span class="tabular-nums text-console-accent">78%</span>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="h-1.5 overflow-hidden rounded-full bg-console-raised">
-                    <div class="h-full w-4/5 rounded-full bg-console-accent" />
-                  </div>
-                  <div class="flex justify-between tabular-nums text-console-subtle">
-                    <span>sha256:9f4c...</span>
-                    <span>38.2 / 49.0 MiB</span>
-                  </div>
-                </div>
-                <div class="border-t border-console-border pt-2 text-console-muted">
-                  4 layers verified
-                </div>
-              </>
-            )}
+                  {/* Active layer progress bar (78%) */}
+                  <rect
+                    x="34"
+                    y="60"
+                    width="192"
+                    height="22"
+                    rx="5"
+                    fill="var(--hl-console-raised)"
+                  />
+                  <rect
+                    x="34"
+                    y="60"
+                    width="150"
+                    height="22"
+                    fill="var(--hl-accent-soft-dark)"
+                    clip-path="url(#hako-img-layer-clip)"
+                    class="forced-colors:fill-[Highlight] forced-colors:opacity-25"
+                  />
+                  <rect
+                    x="34"
+                    y="60"
+                    width="192"
+                    height="22"
+                    rx="5"
+                    fill="none"
+                    stroke="var(--hl-console-accent)"
+                    stroke-width="1.25"
+                  />
+                  <text x="45" y="74.5" fill="var(--hl-console-fg)" class="font-mono text-[9.5px]">
+                    sha256:9f4c...
+                  </text>
+                  <text
+                    x="215"
+                    y="74.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    78%
+                  </text>
 
-            {cap.key === 'volumes' && (
-              <>
-                <div class="flex items-center justify-between border-b border-console-border pb-2">
-                  <span class="text-console-fg">bridge / volumes</span>
-                  <span class="text-console-subtle">3 active</span>
-                </div>
-                <div class="space-y-1.5 tabular-nums">
-                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
-                    <span class="text-console-fg">app_net</span>
-                    <span class="text-console-accent">172.18.0.0/16</span>
-                  </div>
-                  <div class="flex items-center justify-between rounded bg-console-raised px-2 py-1">
-                    <span class="text-console-fg">pg_data</span>
-                    <span class="text-console-muted">local</span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+                  {/* Verified strata */}
+                  <rect
+                    x="46"
+                    y="90"
+                    width="168"
+                    height="20"
+                    rx="4"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <text x="56" y="103" fill="var(--hl-console-muted)" class="font-mono text-[9px]">
+                    sha256:3a1e...
+                  </text>
+                  <text
+                    x="204"
+                    y="103"
+                    text-anchor="end"
+                    fill="var(--hl-console-success)"
+                    class="font-mono text-[9px]"
+                  >
+                    verified
+                  </text>
 
-          <div class="p-4 pt-4">
-            <div class="flex items-baseline justify-between gap-3">
-              <h3 class="text-[15px] font-semibold tracking-tight text-fg">{cap.title}</h3>
-              <span class="font-mono text-xs text-fg-subtle">{cap.tag}</span>
+                  <rect
+                    x="60"
+                    y="117"
+                    width="140"
+                    height="19"
+                    rx="4"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <text
+                    x="130"
+                    y="129.5"
+                    text-anchor="middle"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[9px]"
+                  >
+                    4 layers · 49 MiB
+                  </text>
+                </svg>
+              )}
+
+              {cap.key === 'volumes' && (
+                <svg viewBox="0 0 260 156" class="h-full w-full max-w-[280px]" fill="none">
+                  {/* Cartographic corner brackets */}
+                  <path
+                    d="M12 22 V12 H22 M238 12 H248 V22 M12 134 V144 H22 M238 144 H248 V134"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                  />
+
+                  {/* Orthogonal bridge traces */}
+                  <path
+                    d="M130 56 V76 H70 V94"
+                    stroke="var(--hl-console-subtle)"
+                    stroke-width="1.25"
+                  />
+                  <path
+                    d="M130 56 V76 H190 V94"
+                    stroke="var(--hl-console-subtle)"
+                    stroke-width="1.25"
+                  />
+                  <circle
+                    cx="130"
+                    cy="56"
+                    r="2.5"
+                    fill="var(--hl-console-accent)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion dur="2.2s" repeatCount="indefinite" path="M0 0 V20 H-60 V38" />
+                  </circle>
+                  <circle
+                    cx="130"
+                    cy="56"
+                    r="2.5"
+                    fill="var(--hl-console-fg)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="2.2s"
+                      begin="-1.3s"
+                      repeatCount="indefinite"
+                      path="M0 0 V20 H60 V38"
+                    />
+                  </circle>
+
+                  {/* Bridge subnet hub */}
+                  <rect
+                    x="36"
+                    y="26"
+                    width="188"
+                    height="30"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-fg)"
+                    stroke-width="1.25"
+                  />
+                  <circle cx="51" cy="41" r="2.75" fill="var(--hl-console-accent)" />
+                  <text x="61" y="44.5" fill="var(--hl-console-fg)" class="font-mono text-[10px]">
+                    app_net
+                  </text>
+                  <text
+                    x="212"
+                    y="44.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[9px]"
+                  >
+                    172.18.0.0/16
+                  </text>
+
+                  {/* Endpoint nodes */}
+                  <rect
+                    x="18"
+                    y="94"
+                    width="104"
+                    height="36"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <text
+                    x="70"
+                    y="110"
+                    text-anchor="middle"
+                    fill="var(--hl-console-fg)"
+                    class="font-mono text-[10px]"
+                  >
+                    api-01
+                  </text>
+                  <text
+                    x="70"
+                    y="123"
+                    text-anchor="middle"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[8.5px]"
+                  >
+                    eth0 · bridge
+                  </text>
+
+                  <rect
+                    x="138"
+                    y="94"
+                    width="104"
+                    height="36"
+                    rx="6"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-border-strong-dark)"
+                    stroke-width="1.25"
+                  />
+                  <text
+                    x="190"
+                    y="110"
+                    text-anchor="middle"
+                    fill="var(--hl-console-fg)"
+                    class="font-mono text-[10px]"
+                  >
+                    pg_data
+                  </text>
+                  <text
+                    x="190"
+                    y="123"
+                    text-anchor="middle"
+                    fill="var(--hl-console-success)"
+                    class="font-mono text-[8.5px]"
+                  >
+                    volume · local
+                  </text>
+                </svg>
+              )}
+
+              {cap.key === 'terminal' && (
+                <svg viewBox="0 0 520 160" class="h-full w-full" fill="none">
+                  {/* Cartographic frame & scale ticks */}
+                  <path
+                    d="M14 24 V14 H24 M496 14 H506 V24 M14 136 V146 H24 M496 146 H506 V136"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                  />
+                  {wideTicks.map((x) => (
+                    <>
+                      <line
+                        x1={x}
+                        y1="15"
+                        x2={x}
+                        y2="19"
+                        stroke="var(--hl-console-border)"
+                        stroke-width="1"
+                      />
+                      <line
+                        x1={x}
+                        y1="141"
+                        x2={x}
+                        y2="145"
+                        stroke="var(--hl-console-border)"
+                        stroke-width="1"
+                      />
+                    </>
+                  ))}
+
+                  {/* Bidirectional PTY conduit */}
+                  <path d="M110 80 L220 80" stroke="var(--hl-console-subtle)" stroke-width="1.25" />
+                  <text
+                    x="165"
+                    y="69"
+                    text-anchor="middle"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[9px] uppercase tracking-[0.1em]"
+                  >
+                    PTY stream
+                  </text>
+                  <circle
+                    cx="110"
+                    cy="80"
+                    r="2.5"
+                    fill="var(--hl-console-accent)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion dur="1.8s" repeatCount="indefinite" path="M0 0 L110 0" />
+                  </circle>
+                  <circle
+                    cx="220"
+                    cy="80"
+                    r="2.25"
+                    fill="var(--hl-console-fg)"
+                    class="motion-reduce:hidden"
+                  >
+                    <animateMotion
+                      dur="1.8s"
+                      begin="-0.9s"
+                      repeatCount="indefinite"
+                      path="M0 0 L-110 0"
+                    />
+                  </circle>
+
+                  {/* Left xterm.js instrument ring */}
+                  <circle
+                    cx="76"
+                    cy="80"
+                    r="34"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                    stroke-dasharray="2 4"
+                  />
+                  <circle
+                    cx="76"
+                    cy="80"
+                    r="22"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-fg)"
+                    stroke-width="1.25"
+                  />
+                  {ptyTicks.map((t) => (
+                    <line
+                      x1={t.x1}
+                      y1={t.y1}
+                      x2={t.x2}
+                      y2={t.y2}
+                      stroke="var(--hl-console-subtle)"
+                      stroke-width="1"
+                    />
+                  ))}
+                  <text
+                    x="76"
+                    y="83"
+                    text-anchor="middle"
+                    fill="var(--hl-console-fg)"
+                    class="font-mono text-[9px] font-medium"
+                  >
+                    xterm
+                  </text>
+                  <circle cx="110" cy="80" r="3" fill="var(--hl-console-fg)" />
+
+                  {/* Right shell frame */}
+                  <rect
+                    x="220"
+                    y="26"
+                    width="264"
+                    height="108"
+                    rx="7"
+                    fill="var(--hl-console-raised)"
+                    stroke="var(--hl-console-fg)"
+                    stroke-width="1.25"
+                  />
+                  <line
+                    x1="220"
+                    y1="52"
+                    x2="484"
+                    y2="52"
+                    stroke="var(--hl-console-border)"
+                    stroke-width="1"
+                  />
+                  <circle cx="235" cy="39" r="2.5" fill="var(--hl-console-success)" />
+                  <text x="245" y="42.5" fill="var(--hl-console-fg)" class="font-mono text-[10px]">
+                    api-gateway
+                  </text>
+                  <text
+                    x="472"
+                    y="42.5"
+                    text-anchor="end"
+                    fill="var(--hl-console-subtle)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    /bin/sh
+                  </text>
+
+                  <text
+                    x="235"
+                    y="75"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[10.5px]"
+                  >
+                    #
+                  </text>
+                  <text x="247" y="75" fill="var(--hl-console-fg)" class="font-mono text-[10.5px]">
+                    ss -tlnp
+                  </text>
+                  <text
+                    x="235"
+                    y="96"
+                    fill="var(--hl-console-muted)"
+                    class="font-mono text-[9.5px]"
+                  >
+                    LISTEN 0 4096 *:8080 *:*
+                  </text>
+                  <text
+                    x="235"
+                    y="117"
+                    fill="var(--hl-console-accent)"
+                    class="font-mono text-[10.5px]"
+                  >
+                    #
+                  </text>
+                  <rect x="248" y="107" width="6" height="11" fill="var(--hl-console-accent)" />
+                </svg>
+              )}
             </div>
-            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{cap.body}</p>
+
+            {/* Text block */}
+            <div class="flex flex-col gap-1">
+              <h3 class="text-base font-semibold tracking-tight text-fg">
+                <ShinyText
+                  color="#e5e9f0"
+                  shineColor="#ffffff"
+                  lightColor="#000000"
+                  lightShineColor="#525252"
+                  trigger="hover"
+                  speed={1.4}
+                  shineWidth={55}
+                >
+                  {cap.title}
+                </ShinyText>
+              </h3>
+              <p class="text-sm text-fg-muted">{cap.body}</p>
+            </div>
           </div>
         </li>
       ))}

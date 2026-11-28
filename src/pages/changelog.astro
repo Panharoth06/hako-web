@@ -2,6 +2,7 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ShinyText from '@/components/ShinyText.astro';
 import { buildDownloadLinks, getHakoReleases, RELEASES_URL } from '@/lib/releases';
 
 const releases = await getHakoReleases();
@@ -70,13 +71,33 @@ function renderReleaseNotes(notes: string): string {
   <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
     <div class="flex flex-wrap items-end justify-between gap-6 pb-8">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">Releases</p>
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
+          <ShinyText
+            color="#38bdf8"
+            shineColor="#e0f2fe"
+            lightColor="#0369a1"
+            lightShineColor="#38bdf8"
+            trigger="view"
+            speed={1.8}
+          >
+            Releases
+          </ShinyText>
+        </p>
         <h1
           id="main-heading"
           tabindex="-1"
           class="mt-2.5 text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-fg"
         >
-          Changelog
+          <ShinyText
+            color="#e5e9f0"
+            shineColor="#ffffff"
+            lightColor="#000000"
+            lightShineColor="#525252"
+            trigger="view"
+            speed={2.2}
+          >
+            Changelog
+          </ShinyText>
         </h1>
         <p class="mt-2.5 max-w-[60ch] text-sm leading-relaxed text-fg-muted">
           Official releases published on GitHub with signed in-app update manifests and SHA-256

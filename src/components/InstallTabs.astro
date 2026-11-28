@@ -1,5 +1,6 @@
 ---
 import CopyCommand from '@/components/CopyCommand.astro';
+import ShinyText from '@/components/ShinyText.astro';
 import type { PlatformDownloadLinks } from '@/lib/releases';
 
 interface Props {
@@ -16,7 +17,11 @@ const { downloads } = Astro.props;
   <div class="flex items-center justify-between gap-4 border-b border-console-border px-5 py-2.5 sm:px-6">
     <div class="flex items-center gap-2.5">
       <span class="h-2 w-2 rounded-full bg-console-success" aria-hidden="true"></span>
-      <span class="text-sm font-medium text-console-fg">Install Hako</span>
+      <span class="text-sm font-medium text-console-fg">
+        <ShinyText color="#edf1f6" shineColor="#38bdf8" trigger="hover" speed={1.4} shineWidth={55}>
+          Install Hako
+        </ShinyText>
+      </span>
     </div>
     <a
       href="/changelog"
@@ -125,12 +130,12 @@ const { downloads } = Astro.props;
             aria-hidden="true"
           ></span>
           <span>
-            Not Apple-notarized yet. With Homebrew, add{' '}
-            <code class="font-mono text-console-fg">--no-quarantine</code>, or run{' '}
+            Unsigned build: pass <code class="font-mono text-console-fg">--no-quarantine</code> in
+            Homebrew, or run{' '}
             <code class="font-mono text-console-fg">
               xattr -dr com.apple.quarantine /Applications/Hako.app
-            </code>{' '}
-            once.
+            </code>
+            .
           </span>
         </p>
       </div>
@@ -193,8 +198,7 @@ const { downloads } = Astro.props;
         </div>
 
         <p class="console-ring rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
-          The portable build runs from an extracted folder without an installer. Scoop handles
-          installs and updates.
+          Scoop handles automatic updates. Use Portable (.zip) for no-install runs.
         </p>
       </div>
     </div>
@@ -254,11 +258,9 @@ const { downloads } = Astro.props;
             aria-hidden="true"
           ></span>
           <span>
-            Ubuntu 24.04+ needs FUSE 2:{' '}
-            <code class="font-mono text-console-fg">sudo apt install libfuse2t64</code>. Extract
-            with <code class="font-mono text-console-fg">--appimage-extract</code> if you prefer not
-            to install it. Pass <code class="font-mono text-console-fg">--system</code> to install
-            into <code class="font-mono text-console-fg">/usr/local/bin</code>.
+            Ubuntu 24.04+ requires{' '}
+            <code class="font-mono text-console-fg">sudo apt install libfuse2t64</code> for
+            AppImage.
           </span>
         </p>
       </div>

@@ -5,6 +5,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@/styles/tokens.css';
 import BrandMark from '@/components/BrandMark.astro';
+import ShinyText from '@/components/ShinyText.astro';
 import ThemeToggle from '@/components/ThemeToggle.astro';
 import { GITHUB_URL, RELEASES_URL } from '@/lib/releases';
 
@@ -91,6 +92,7 @@ const isChangelog = currentPath.startsWith('/changelog');
       name="twitter:image:alt"
       content="Hako desktop application monitoring live Linux host CPU, memory, network throughput, and load average over SSH"
     />
+    <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col bg-canvas text-fg">
     <a
@@ -101,14 +103,27 @@ const isChangelog = currentPath.startsWith('/changelog');
     </a>
 
     <div class="sticky top-3 z-40 px-4 sm:px-6">
-      <header class="mx-auto max-w-5xl rounded-2xl bg-surface p-1.5 surface-elevated">
+      <header
+        data-site-header
+        class="site-header mx-auto max-w-5xl rounded-2xl bg-surface p-1.5 surface-elevated"
+      >
         <div class="flex items-center justify-between gap-2">
           <a
             href="/"
             class="inline-flex min-h-10 items-center gap-2.5 rounded-[10px] px-3 text-[15px] font-semibold tracking-tight text-fg transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted"
           >
             <BrandMark size={20} />
-            <span>Hako</span>
+            <ShinyText
+              color="#f3f5f8"
+              shineColor="#38bdf8"
+              lightColor="#000000"
+              lightShineColor="#0369a1"
+              trigger="hover"
+              speed={1.2}
+              shineWidth={60}
+            >
+              Hako
+            </ShinyText>
           </a>
 
           <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
@@ -286,7 +301,15 @@ const isChangelog = currentPath.startsWith('/changelog');
               class="inline-flex min-h-10 items-center gap-2.5 text-[15px] font-semibold tracking-tight text-console-fg"
             >
               <BrandMark size={20} />
-              <span>Hako</span>
+              <ShinyText
+                color="#edf1f6"
+                shineColor="#38bdf8"
+                trigger="hover"
+                speed={1.2}
+                shineWidth={60}
+              >
+                Hako
+              </ShinyText>
             </a>
             <p class="mt-3 text-xs leading-relaxed text-console-muted">
               A local-first desktop client for Docker on remote Linux servers. No cloud relay, no
@@ -537,6 +560,53 @@ const isChangelog = currentPath.startsWith('/changelog');
           }
         });
       });
+
+      // Bidirectional scroll reveal fallback when CSS scroll-driven animations are unsupported
+      if (
+        !CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &&
+        window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+      ) {
+        const targets = document.querySelectorAll<HTMLElement>(
+          '[data-scroll-reveal], [data-text-fade], [data-hero-scroll-fade]',
+        );
+        if (targets.length > 0) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                const el = entry.target as HTMLElement;
+                el.dataset.inView = entry.isIntersecting ? 'true' : 'false';
+              }
+            },
+            {
+              threshold: 0.12,
+              rootMargin: '-48px 0px -32px 0px',
+            },
+          );
+
+          targets.forEach((el) => {
+            el.dataset.scrollFallback = 'true';
+            if (el.hasAttribute('data-hero-scroll-fade')) {
+              el.dataset.inView = 'true';
+            }
+            observer.observe(el);
+          });
+        }
+      }
+
+      if (
+        !CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)') &&
+        window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+      ) {
+        const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
+        if (siteHeader) {
+          siteHeader.dataset.scrollFallback = 'true';
+          const syncHeader = (): void => {
+            siteHeader.dataset.scrolled = window.scrollY > 36 ? 'true' : 'false';
+          };
+          syncHeader();
+          window.addEventListener('scroll', syncHeader, { passive: true });
+        }
+      }
     </script>
   </body>
 </html>

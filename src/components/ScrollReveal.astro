@@ -1,0 +1,432 @@
+---
+import './ScrollReveal.css';
+
+export type ScrollRevealSplitBy = 'words' | 'chars' | 'lines';
+export type ScrollRevealEffect = 'fade' | 'rise' | 'flip' | 'scale';
+export type ScrollRevealMode = 'scrub' | 'enter';
+export type ScrollRevealTag = 'p' | 'h2' | 'h3' | 'div' | 'span';
+
+interface Props {
+  as?: ScrollRevealTag;
+  enableBlur?: boolean;
+  baseOpacity?: number;
+  baseRotation?: number;
+  blurStrength?: number;
+  baseOffset?: number;
+  stagger?: number;
+  smoothing?: number;
+  splitBy?: ScrollRevealSplitBy;
+  effect?: ScrollRevealEffect;
+  mode?: ScrollRevealMode;
+  duration?: number;
+  highlightColor?: string | null;
+  containerClassName?: string;
+  textClassName?: string;
+}
+
+const {
+  as: Tag = 'p',
+  enableBlur = true,
+  baseOpacity = 0.1,
+  baseRotation = 0,
+  blurStrength = 4,
+  baseOffset = 0,
+  stagger = 0.05,
+  smoothing = 0,
+  splitBy = 'words',
+  effect = 'fade',
+  mode = 'scrub',
+  duration = 0.8,
+  highlightColor = null,
+  containerClassName = '',
+  textClassName = '',
+} = Astro.props;
+
+const config = JSON.stringify({
+  enableBlur,
+  baseOpacity,
+  baseRotation,
+  blurStrength,
+  baseOffset,
+  stagger,
+  smoothing,
+  splitBy,
+  effect,
+  mode,
+  duration,
+  highlightColor,
+});
+---
+
+<Tag
+  class={`scroll-reveal${containerClassName ? ` ${containerClassName}` : ''}`}
+  data-word-reveal={config}
+>
+  <span
+    class={`scroll-reveal-text${textClassName ? ` ${textClassName}` : ''}`}
+    data-word-reveal-text
+  >
+    <slot />
+  </span>
+</Tag>
+
+<script>
+  type SplitBy = 'words' | 'chars' | 'lines';
+  type Effect = 'fade' | 'rise' | 'flip' | 'scale';
+  type Mode = 'scrub' | 'enter';
+
+  interface RawConfig {
+    enableBlur: boolean;
+    baseOpacity: number;
+    baseRotation: number;
+    blurStrength: number;
+    baseOffset: number;
+    stagger: number;
+    smoothing: number;
+    splitBy: SplitBy;
+    effect: Effect;
+    mode: Mode;
+    duration: number;
+    highlightColor: string | null;
+  }
+
+  interface LookConfig {
+    effect: Effect;
+    masked: boolean;
+    baseOpacity: number;
+    blur: number;
+    offset: number;
+    highlightColor: string | null;
+  }
+
+  const SCRUB_SPAN = 0.5;
+  const RISE_MASK = 'inset(-1em -1em -0.15em -1em)';
+
+  const clamp01 = (value: number): number => Math.min(Math.max(value, 0), 1);
+  const smooth = (value: number): number => value * value * (3 - 2 * value);
+  const easeOut = (value: number): number => 1 - Math.pow(1 - value, 3);
+  const easeBack = (value: number, overshoot: number): number => {
+    const shifted = value - 1;
+    return 1 + (overshoot + 1) * shifted * shifted * shifted + overshoot * shifted * shifted;
+  };
+  const glowAt = (t: number): number =>
+    t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65);
+
+  const paintPiece = (piece: HTMLElement, t: number, look: LookConfig): void => {
+    let reveal = t;
+    let fadeIn = t;
+    let motion = '';
+
+    if (look.effect === 'rise') {
+      reveal = easeOut(t);
+      fadeIn = clamp01(reveal * 1.25);
+      if (reveal < 1) {
+        motion = look.masked
+          ? `translateY(${((1 - reveal) * 100).toFixed(2)}%) translateY(${((1 - reveal) * 0.2).toFixed(3)}em)`
+          : `translateY(${((1 - reveal) * 0.8).toFixed(3)}em)`;
+      }
+    } else if (look.effect === 'flip') {
+      reveal = easeBack(t, 1.2);
+      fadeIn = clamp01(t * 2);
+      if (t < 1) motion = `perspective(6em) rotateX(${((1 - reveal) * 90).toFixed(2)}deg)`;
+    } else if (look.effect === 'scale') {
+      reveal = easeBack(t, 1.6);
+      fadeIn = clamp01(t * 1.6);
+      if (t < 1) motion = `scale(${(0.35 + 0.65 * reveal).toFixed(4)})`;
+    }
+
+    if (look.highlightColor) fadeIn = Math.max(fadeIn, clamp01(t / 0.35));
+    const settle = clamp01(reveal);
+    const lift = look.offset * (1 - settle);
+
+    piece.style.opacity =
+      t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
+    piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion]
+      .filter(Boolean)
+      .join(' ');
+    piece.style.filter =
+      look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
+
+    if (look.highlightColor) {
+      const glow = glowAt(t);
+      piece.style.color =
+        glow > 0.002
+          ? `color-mix(in srgb, ${look.highlightColor} ${(glow * 100).toFixed(1)}%, currentColor)`
+          : '';
+    }
+  };
+
+  const ATOMIC_TAGS = new Set(['CODE', 'KBD', 'A', 'STRONG', 'EM', 'MARK', 'ABBR']);
+
+  function splitIntoWordPieces(container: HTMLElement, splitBy: SplitBy): void {
+    const childNodes = Array.from(container.childNodes);
+    const fragment = document.createDocumentFragment();
+
+    for (const node of childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const content = node.textContent ?? '';
+        const parts = content.split(/(\s+)/);
+        for (const part of parts) {
+          if (part === '') continue;
+          if (/^\s+$/.test(part)) {
+            fragment.appendChild(document.createTextNode(part));
+            continue;
+          }
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'scroll-reveal-word';
+          if (splitBy === 'chars') {
+            for (const ch of Array.from(part)) {
+              const charSpan = document.createElement('span');
+              charSpan.className = 'scroll-reveal-piece';
+              charSpan.textContent = ch;
+              wordSpan.appendChild(charSpan);
+            }
+          } else {
+            const pieceSpan = document.createElement('span');
+            pieceSpan.className = 'scroll-reveal-piece';
+            pieceSpan.textContent = part;
+            wordSpan.appendChild(pieceSpan);
+          }
+          fragment.appendChild(wordSpan);
+        }
+      } else if (node instanceof HTMLElement) {
+        if (ATOMIC_TAGS.has(node.tagName)) {
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'scroll-reveal-word';
+          const pieceSpan = document.createElement('span');
+          pieceSpan.className = 'scroll-reveal-piece';
+          pieceSpan.appendChild(node);
+          wordSpan.appendChild(pieceSpan);
+          fragment.appendChild(wordSpan);
+        } else {
+          splitIntoWordPieces(node, splitBy);
+          fragment.appendChild(node);
+        }
+      }
+    }
+
+    container.textContent = '';
+    container.appendChild(fragment);
+  }
+
+  interface ScrollRevealInstance {
+    update: (now: number) => boolean;
+    remeasure: () => void;
+  }
+
+  const instances: ScrollRevealInstance[] = [];
+
+  function mountWordReveal(el: HTMLElement, cfg: RawConfig): void {
+    const textEl = el.querySelector<HTMLElement>('[data-word-reveal-text]');
+    if (!textEl) return;
+
+    const fullText = (textEl.textContent ?? '').replace(/\s+/g, ' ').trim();
+    if (fullText) {
+      el.setAttribute('aria-label', fullText);
+      textEl.setAttribute('aria-hidden', 'true');
+    }
+
+    splitIntoWordPieces(textEl, cfg.splitBy);
+
+    const wrappers = Array.from(el.querySelectorAll<HTMLElement>('.scroll-reveal-word'));
+    const pieces = wrappers.length
+      ? Array.from(el.querySelectorAll<HTMLElement>('.scroll-reveal-piece'))
+      : [textEl];
+
+    const span = cfg.mode === 'enter' ? Math.max(0.05, cfg.duration) : SCRUB_SPAN;
+    const gap = Math.max(0, cfg.stagger);
+    const look: LookConfig = {
+      effect: cfg.effect,
+      masked: cfg.effect === 'rise' && wrappers.length > 0,
+      baseOpacity: cfg.baseOpacity,
+      blur: cfg.enableBlur ? cfg.blurStrength : 0,
+      offset: cfg.baseOffset,
+      highlightColor: cfg.highlightColor,
+    };
+
+    const order = pieces.map((_, index) => index);
+    const last = pieces.map(() => -1);
+    let count = pieces.length;
+    let currentP = 0;
+    let targetP = 0;
+    let enterPlayed = false;
+    let enterStart = 0;
+    let lastTick = performance.now();
+
+    const measureLines = (): void => {
+      if (cfg.splitBy !== 'lines' || !wrappers.length) return;
+      let line = -1;
+      let top = -Infinity;
+      wrappers.forEach((wrapper, index) => {
+        const next = wrapper.offsetTop;
+        if (Math.abs(next - top) > 2) {
+          line += 1;
+          top = next;
+        }
+        order[index] = line;
+      });
+      count = line + 1;
+    };
+
+    const total = (): number => span + Math.max(0, count - 1) * gap;
+
+    const render = (p: number): void => {
+      const at = p * total();
+      pieces.forEach((piece, index) => {
+        const orderIndex = order[index] ?? index;
+        const t = clamp01((at - orderIndex * gap) / span);
+        if (t === last[index]) return;
+        last[index] = t;
+        paintPiece(piece, t, look);
+      });
+
+      if (cfg.baseRotation) {
+        el.style.transformOrigin = '0% 50%';
+        el.style.transform = p >= 1 ? '' : `rotate(${(cfg.baseRotation * (1 - p)).toFixed(3)}deg)`;
+      }
+    };
+
+    const computeScrollProgress = (): number => {
+      const vh = window.innerHeight || 1;
+      const rect = el.getBoundingClientRect();
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const docTop = rect.top + window.scrollY;
+      const startY = Math.max(0, docTop - vh * 0.92);
+      const scrubDistance = Math.max(vh * 0.28, rect.height);
+      const endY = Math.min(maxScroll, Math.max(startY + 1, startY + scrubDistance));
+      return clamp01((window.scrollY - startY) / (endY - startY));
+    };
+
+    measureLines();
+    pieces.forEach((piece) => {
+      piece.style.willChange =
+        pieces.length > 80
+          ? ''
+          : cfg.effect === 'fade' && !cfg.baseOffset
+            ? 'opacity'
+            : 'opacity, transform';
+      piece.style.transformOrigin = cfg.effect === 'flip' ? '50% 100%' : '';
+    });
+
+    if (look.masked) {
+      wrappers.forEach((wrapper) => {
+        wrapper.style.clipPath = RISE_MASK;
+      });
+    }
+
+    if (cfg.mode === 'scrub') {
+      currentP = computeScrollProgress();
+      targetP = currentP;
+      render(currentP);
+    } else {
+      render(0);
+    }
+
+    const resizeObserver =
+      cfg.splitBy === 'lines' && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            measureLines();
+            last.fill(-1);
+            render(currentP);
+          })
+        : null;
+    resizeObserver?.observe(textEl);
+
+    instances.push({
+      remeasure: () => {
+        measureLines();
+        if (cfg.mode === 'scrub') {
+          targetP = computeScrollProgress();
+          if (cfg.smoothing <= 0) {
+            currentP = targetP;
+            render(currentP);
+          }
+        }
+      },
+      update: (now: number): boolean => {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTick) / 1000));
+        lastTick = now;
+
+        if (cfg.mode === 'enter') {
+          if (!enterPlayed) {
+            const vh = window.innerHeight || 1;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= vh - 0.2 * Math.min(rect.height, vh)) {
+              enterPlayed = true;
+              enterStart = now;
+            }
+          }
+          if (!enterPlayed) return false;
+          const totalDurationMs = total() * 1000;
+          currentP = totalDurationMs > 0 ? clamp01((now - enterStart) / totalDurationMs) : 1;
+          render(currentP);
+          return currentP < 1;
+        }
+
+        targetP = computeScrollProgress();
+        if (cfg.smoothing <= 0) {
+          currentP = targetP;
+          render(currentP);
+          return false;
+        }
+
+        const alpha = 1 - Math.exp((-dt * 12) / Math.max(0.05, cfg.smoothing));
+        currentP += (targetP - currentP) * alpha;
+        if (Math.abs(targetP - currentP) < 0.001) {
+          currentP = targetP;
+        }
+        render(currentP);
+        return currentP !== targetP;
+      },
+    });
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-word-reveal]').forEach((el) => {
+      const raw = el.dataset.wordReveal;
+      if (!raw) return;
+      try {
+        mountWordReveal(el, JSON.parse(raw) as RawConfig);
+      } catch {
+        // Ignore malformed ScrollReveal configuration.
+      }
+    });
+
+    if (instances.length > 0) {
+      let raf = 0;
+
+      const step = (now: number): void => {
+        raf = 0;
+        let keepRunning = false;
+        for (const instance of instances) {
+          if (instance.update(now)) {
+            keepRunning = true;
+          }
+        }
+        if (keepRunning) {
+          raf = requestAnimationFrame(step);
+        }
+      };
+
+      const scheduleUpdate = (): void => {
+        if (!raf) {
+          raf = requestAnimationFrame(step);
+        }
+      };
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener(
+        'resize',
+        () => {
+          for (const instance of instances) {
+            instance.remeasure();
+          }
+          scheduleUpdate();
+        },
+        { passive: true },
+      );
+
+      scheduleUpdate();
+    }
+  }
+</script>
