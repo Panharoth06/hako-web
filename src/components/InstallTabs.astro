@@ -22,6 +22,15 @@ const { downloads } = Astro.props;
           Install Hako
         </ShinyText>
       </span>
+      <span class="os-only os-only--macos rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+        macOS detected
+      </span>
+      <span class="os-only os-only--windows rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+        Windows detected
+      </span>
+      <span class="os-only os-only--linux rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+        Linux detected
+      </span>
     </div>
     <a
       href="/changelog"
@@ -147,7 +156,7 @@ const { downloads } = Astro.props;
       id="panel-windows"
       data-os-panel="windows"
       aria-labelledby="tab-windows"
-      hidden
+      hidden="until-found"
     >
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-2.5">
@@ -204,7 +213,13 @@ const { downloads } = Astro.props;
     </div>
 
     <!-- Linux panel -->
-    <div role="tabpanel" id="panel-linux" data-os-panel="linux" aria-labelledby="tab-linux" hidden>
+    <div
+      role="tabpanel"
+      id="panel-linux"
+      data-os-panel="linux"
+      aria-labelledby="tab-linux"
+      hidden="until-found"
+    >
       <div class="space-y-5 p-5 sm:p-6">
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -270,17 +285,24 @@ const { downloads } = Astro.props;
 
 <script is:inline>
   (() => {
-    const os = document.documentElement.dataset.os;
-    if (os !== 'windows' && os !== 'linux') return;
+    const rawOs = document.documentElement.dataset.os;
+    const initialOs =
+      rawOs === 'windows' || rawOs === 'linux' || rawOs === 'macos' ? rawOs : 'macos';
     document.querySelectorAll('[data-install-tabs]').forEach((root) => {
       root.querySelectorAll('[data-os-tab]').forEach((tab) => {
-        const active = tab.getAttribute('data-os-tab') === os;
+        const active = tab.getAttribute('data-os-tab') === initialOs;
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
         tab.tabIndex = active ? 0 : -1;
       });
       root.querySelectorAll('[data-os-panel]').forEach((panel) => {
-        panel.hidden = panel.getAttribute('data-os-panel') !== os;
+        const active = panel.getAttribute('data-os-panel') === initialOs;
+        if (active) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
       });
+      root.setAttribute('data-os-ready', 'true');
     });
   })();
 </script>
@@ -306,9 +328,21 @@ const { downloads } = Astro.props;
       });
 
       panels.forEach((panel) => {
-        panel.hidden = panel.dataset.osPanel !== os;
+        const active = panel.dataset.osPanel === os;
+        if (active) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
       });
     }
+
+    panels.forEach((panel) => {
+      panel.addEventListener('beforematch', () => {
+        const os = panel.dataset.osPanel;
+        if (os) selectOs(os, false);
+      });
+    });
 
     tabs.forEach((tab, idx) => {
       tab.addEventListener('click', () => {

@@ -601,6 +601,63 @@
   border-block-end-color: var(--hl-console-accent);
 }
 
+/* OS-aware zero-FOUC branching driven by html[data-os] set in <head> */
+.os-only {
+  display: none;
+}
+
+:root:not([data-os]) .os-only--unknown,
+:root[data-os='unknown'] .os-only--unknown,
+:root[data-os='macos'] .os-only--macos,
+:root[data-os='windows'] .os-only--windows,
+:root[data-os='linux'] .os-only--linux {
+  display: inline;
+}
+
+:root[data-os='windows'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='macos'],
+:root[data-os='linux'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='macos'] {
+  color: var(--hl-console-muted);
+}
+
+:root[data-os='windows'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='macos']::after,
+:root[data-os='linux'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='macos']::after {
+  display: none;
+}
+
+:root[data-os='windows'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='windows'],
+:root[data-os='linux'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='linux'] {
+  color: var(--hl-console-fg);
+}
+
+:root[data-os='windows'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='windows']::after,
+:root[data-os='linux'] [data-install-tabs]:not([data-os-ready]) [data-os-tab='linux']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--hl-console-accent);
+}
+
+:root[data-os='windows']
+  [data-install-tabs]:not([data-os-ready])
+  [data-os-panel]:not([data-os-panel='windows']),
+:root[data-os='linux']
+  [data-install-tabs]:not([data-os-ready])
+  [data-os-panel]:not([data-os-panel='linux']) {
+  display: none;
+}
+
+:root[data-os='windows'] [data-install-tabs]:not([data-os-ready]) [data-os-panel='windows'],
+:root[data-os='linux'] [data-install-tabs]:not([data-os-ready]) [data-os-panel='linux'] {
+  display: block;
+}
+
+:root[data-os='macos'] [data-os-link='macos'],
+:root[data-os='windows'] [data-os-link='windows'],
+:root[data-os='linux'] [data-os-link='linux'] {
+  color: var(--hl-fg);
+  box-shadow: 0 0 0 1px var(--hl-accent);
+}
+
 /* Mobile navigation popover styling */
 .mobile-nav-popover {
   position: fixed;

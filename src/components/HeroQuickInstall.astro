@@ -1,17 +1,20 @@
 ---
-const macCmd = 'brew install --cask panharoth06/tap/hako';
-const winCmd =
-  'scoop bucket add panharoth06 https://github.com/Panharoth06/scoop-bucket; scoop install hako';
-const linuxCmd =
-  'curl -fsSL https://raw.githubusercontent.com/Panharoth06/hako/main/scripts/install.sh | sh';
+import { HERO_INSTALL_OPTIONS, OS_LIST } from '@/lib/os';
+
+const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
 ---
 
 <div
   class="mt-8 flex flex-col items-center gap-5"
   data-hero-install
-  data-mac-cmd={macCmd}
-  data-win-cmd={winCmd}
-  data-linux-cmd={linuxCmd}
+  data-macos-cmd={HERO_INSTALL_OPTIONS.macos.command}
+  data-macos-aria={HERO_INSTALL_OPTIONS.macos.copyAriaLabel}
+  data-windows-cmd={HERO_INSTALL_OPTIONS.windows.command}
+  data-windows-aria={HERO_INSTALL_OPTIONS.windows.copyAriaLabel}
+  data-linux-cmd={HERO_INSTALL_OPTIONS.linux.command}
+  data-linux-aria={HERO_INSTALL_OPTIONS.linux.copyAriaLabel}
+  data-unknown-cmd={fallbackOption.command}
+  data-unknown-aria={fallbackOption.copyAriaLabel}
 >
   <div class="flex flex-wrap items-center justify-center gap-3">
     <a
@@ -19,7 +22,9 @@ const linuxCmd =
       data-hero-cta
       class="press-scale inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary ps-5 pe-4.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
     >
-      <span data-hero-cta-label>Install for macOS</span>
+      {OS_LIST.map((os) => (
+        <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].ctaLabel}</span>
+      ))}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="15"
@@ -46,26 +51,27 @@ const linuxCmd =
   </div>
 
   <div class="w-full max-w-2xl">
-    <div class="on-console console-stage flex flex-col gap-1.5 rounded-2xl bg-console p-1.5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex min-h-10 min-w-0 flex-1 items-baseline gap-2.5 rounded-[10px] bg-console-raised px-3.5 py-2 font-mono text-[13px] leading-relaxed text-console-fg">
-        <span class="select-none text-console-subtle" data-hero-prompt aria-hidden="true">
-          $
+    <div class="on-console console-stage flex items-center gap-1.5 rounded-2xl bg-console p-1.5">
+      <div class="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-console-raised px-3 py-2 font-mono text-xs leading-relaxed text-console-fg sm:gap-2.5 sm:px-3.5 sm:text-[13px]">
+        <span class="shrink-0 select-none text-console-subtle" aria-hidden="true">
+          {OS_LIST.map((os) => (
+            <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].prompt}</span>
+          ))}
         </span>
-        <code
-          class="min-w-0 flex-1 whitespace-pre-wrap text-start [overflow-wrap:anywhere]"
-          data-hero-cmd-text
-        >
-          {macCmd}
+        <code class="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-start [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {OS_LIST.map((os) => (
+            <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].command}</span>
+          ))}
         </code>
       </div>
 
-      <div class="flex items-center justify-end gap-1.5">
+      <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
         <button
           type="button"
-          data-copy-command={macCmd}
+          data-copy-command={fallbackOption.command}
           data-hero-copy
-          aria-label="Copy macOS install command"
-          class="group press-scale console-ring inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-console-raised ps-3 pe-3.5 font-sans text-xs font-medium text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
+          aria-label={fallbackOption.copyAriaLabel}
+          class="group press-scale console-ring inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-console-raised text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
         >
           <span
             class="relative inline-flex h-3.5 w-3.5 items-center justify-center"
@@ -101,12 +107,11 @@ const linuxCmd =
               <path d="M20 6 9 17l-5-5"></path>
             </svg>
           </span>
-          <span data-copy-text>Copy</span>
         </button>
 
         <a
           href="#install"
-          class="inline-flex min-h-10 shrink-0 items-center rounded-[10px] px-3 font-mono text-xs text-console-muted transition-colors duration-150 hover:bg-console-raised hover:text-console-fg"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-[10px] px-2.5 font-mono text-xs text-console-muted transition-colors duration-150 hover:bg-console-raised hover:text-console-fg sm:px-3"
         >
           More
         </a>
@@ -117,27 +122,15 @@ const linuxCmd =
 
 <script is:inline>
   (() => {
-    const os = document.documentElement.dataset.os;
-    if (os !== 'windows' && os !== 'linux') return;
+    const rawOs = document.documentElement.dataset.os;
+    const os = rawOs === 'macos' || rawOs === 'windows' || rawOs === 'linux' ? rawOs : 'unknown';
     document.querySelectorAll('[data-hero-install]').forEach((root) => {
-      const cmd =
-        os === 'windows' ? root.getAttribute('data-win-cmd') : root.getAttribute('data-linux-cmd');
-      const labelText = os === 'windows' ? 'Install for Windows' : 'Install for Linux';
-      const ariaText =
-        os === 'windows' ? 'Copy Windows install command' : 'Copy Linux install command';
-      const promptText = os === 'windows' ? '>' : '$';
-
-      const ctaLabel = root.querySelector('[data-hero-cta-label]');
-      const cmdText = root.querySelector('[data-hero-cmd-text]');
-      const promptEl = root.querySelector('[data-hero-prompt]');
+      const cmd = root.getAttribute(`data-${os}-cmd`);
+      const aria = root.getAttribute(`data-${os}-aria`);
       const copyBtn = root.querySelector('[data-hero-copy]');
-
-      if (ctaLabel) ctaLabel.textContent = labelText;
-      if (cmdText && cmd) cmdText.textContent = cmd;
-      if (promptEl) promptEl.textContent = promptText;
-      if (copyBtn && cmd) {
+      if (copyBtn && cmd && aria) {
         copyBtn.setAttribute('data-copy-command', cmd);
-        copyBtn.setAttribute('aria-label', ariaText);
+        copyBtn.setAttribute('aria-label', aria);
       }
     });
   })();

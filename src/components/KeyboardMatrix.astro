@@ -428,24 +428,25 @@ const groups: Array<'Containers' | 'Servers' | 'Pages'> = ['Containers', 'Server
   </div>
 </section>
 
+<script is:inline>
+  (() => {
+    const os = document.documentElement.dataset.os;
+    if (os === 'macos') return;
+
+    document.querySelectorAll('[data-mod-shortcut]').forEach((el) => {
+      const key = el.getAttribute('data-mod-shortcut');
+      if (key) el.textContent = `Ctrl+${key}`;
+    });
+    document.querySelectorAll('[data-shortcut-key]').forEach((el) => {
+      const winLabel = el.getAttribute('data-shortcut-key');
+      if (winLabel) el.textContent = winLabel;
+    });
+  })();
+</script>
+
 <script>
   type Scope = 'all' | 'containers' | 'servers' | 'pages';
   const SCOPES: readonly Scope[] = ['all', 'containers', 'servers', 'pages'];
-
-  const isMac =
-    document.documentElement.dataset.os !== 'windows' &&
-    document.documentElement.dataset.os !== 'linux';
-
-  if (!isMac) {
-    document.querySelectorAll<HTMLElement>('[data-mod-shortcut]').forEach((el) => {
-      const key = el.dataset.modShortcut;
-      if (key) el.textContent = `Ctrl+${key}`;
-    });
-    document.querySelectorAll<HTMLElement>('[data-shortcut-key]').forEach((el) => {
-      const winLabel = el.dataset.shortcutKey;
-      if (winLabel) el.textContent = winLabel;
-    });
-  }
 
   document.querySelectorAll<HTMLElement>('[data-palette-demo]').forEach((root) => {
     const input = root.querySelector<HTMLInputElement>('[data-palette-input]');
