@@ -145,24 +145,28 @@ function renderReleaseNotes(notes: string): string {
               <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
                 <a
                   href={links.macArmDmg}
+                  data-os-link="macos"
                   class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                 >
                   macOS arm64 (.dmg)
                 </a>
                 <a
                   href={links.macIntelDmg}
+                  data-os-link="macos"
                   class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                 >
                   macOS x64 (.dmg)
                 </a>
                 <a
                   href={links.winSetupExe}
+                  data-os-link="windows"
                   class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                 >
                   Windows (.exe)
                 </a>
                 <a
                   href={links.linuxAmd64AppImage}
+                  data-os-link="linux"
                   class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                 >
                   Linux x64 (.AppImage)

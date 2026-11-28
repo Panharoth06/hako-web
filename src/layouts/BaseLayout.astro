@@ -47,22 +47,60 @@ const isChangelog = currentPath.startsWith('/changelog');
       }
 
       try {
-        const nav = navigator;
-        const platformHint =
-          (nav.userAgentData && typeof nav.userAgentData.platform === 'string'
-            ? nav.userAgentData.platform
-            : '') ||
-          nav.userAgent ||
-          '';
-        const lower = platformHint.toLowerCase();
-        const os = lower.includes('win')
-          ? 'windows'
-          : lower.includes('linux') && !lower.includes('android')
-            ? 'linux'
-            : 'macos';
-        document.documentElement.dataset.os = os;
+        const queryOs = new URLSearchParams(window.location.search).get('os');
+        if (queryOs === 'macos' || queryOs === 'windows' || queryOs === 'linux') {
+          document.documentElement.dataset.os = queryOs;
+        } else {
+          const nav = navigator;
+          const ua = (nav.userAgent || '').toLowerCase();
+          const uadPlatform =
+            nav.userAgentData && typeof nav.userAgentData.platform === 'string'
+              ? nav.userAgentData.platform.toLowerCase()
+              : '';
+          const rawLegacyPlatform = Reflect.get(nav, 'platform');
+          const legacyPlatform =
+            typeof rawLegacyPlatform === 'string' ? rawLegacyPlatform.toLowerCase() : '';
+          const isTouchMac =
+            (ua.includes('macintosh') || legacyPlatform.includes('mac')) &&
+            typeof nav.maxTouchPoints === 'number' &&
+            nav.maxTouchPoints > 1;
+
+          let os = 'unknown';
+
+          if (
+            ua.includes('android') ||
+            uadPlatform === 'android' ||
+            ua.includes('iphone') ||
+            ua.includes('ipad') ||
+            ua.includes('ipod') ||
+            uadPlatform === 'ios' ||
+            isTouchMac
+          ) {
+            os = 'unknown';
+          } else if (/windows|win32|win64|wow64/.test(ua)) {
+            os = 'windows';
+          } else if (/linux|x11|ubuntu|fedora|debian|arch/.test(ua) && !ua.includes('cros')) {
+            os = 'linux';
+          } else if (/macintosh|mac os x|macos|darwin/.test(ua)) {
+            os = 'macos';
+          } else if (uadPlatform.includes('win')) {
+            os = 'windows';
+          } else if (uadPlatform.includes('linux')) {
+            os = 'linux';
+          } else if (uadPlatform.includes('mac')) {
+            os = 'macos';
+          } else if (/^win/.test(legacyPlatform)) {
+            os = 'windows';
+          } else if (/^linux/.test(legacyPlatform)) {
+            os = 'linux';
+          } else if (/^mac/.test(legacyPlatform)) {
+            os = 'macos';
+          }
+
+          document.documentElement.dataset.os = os;
+        }
       } catch {
-        document.documentElement.dataset.os = 'macos';
+        document.documentElement.dataset.os = 'unknown';
       }
     </script>
     <title>{title}</title>
@@ -530,10 +568,6 @@ const isChangelog = currentPath.startsWith('/changelog');
           try {
             await navigator.clipboard.writeText(text);
             btn.dataset.copied = 'true';
-            const label = btn.querySelector<HTMLElement>('[data-copy-text]');
-            if (label) {
-              label.textContent = 'Copied';
-            }
 
             if (announcer) {
               const rawLabel = btn.getAttribute('aria-label') ?? 'Command';
@@ -546,9 +580,6 @@ const isChangelog = currentPath.startsWith('/changelog');
 
             const timer = window.setTimeout(() => {
               delete btn.dataset.copied;
-              if (label) {
-                label.textContent = 'Copy';
-              }
               copyTimers.delete(btn);
             }, 1800);
             copyTimers.set(btn, timer);

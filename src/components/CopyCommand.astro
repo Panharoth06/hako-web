@@ -11,21 +11,23 @@ const { command, label, prompt = '$', compact = false } = Astro.props;
 
 <div
   class:list={[
-    'console-ring flex items-center justify-between gap-3 rounded-[14px] bg-console-raised p-1.5 ps-4 font-mono text-[13px] leading-relaxed text-console-fg',
+    'console-ring flex items-center justify-between gap-2.5 rounded-[14px] bg-console-raised p-1.5 ps-3 font-mono text-xs leading-relaxed text-console-fg sm:gap-3 sm:ps-4 sm:text-[13px]',
     compact ? 'py-1.5' : 'py-2',
   ]}
 >
-  <code class="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
-    <span class="me-2 select-none text-console-subtle" aria-hidden="true">
+  <div class="flex min-w-0 flex-1 items-center gap-2">
+    <span class="shrink-0 select-none text-console-subtle" aria-hidden="true">
       {prompt}
     </span>
-    <span data-command-text>{command}</span>
-  </code>
+    <code class="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <span data-command-text>{command}</span>
+    </code>
+  </div>
   <button
     type="button"
     data-copy-command={command}
     aria-label={`Copy ${label} command`}
-    class="group press-scale console-ring inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-console ps-3 pe-3.5 font-sans text-xs font-medium text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
+    class="group press-scale console-ring inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-console text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
   >
     <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
       <svg
@@ -58,6 +60,5 @@ const { command, label, prompt = '$', compact = false } = Astro.props;
         <path d="M20 6 9 17l-5-5"></path>
       </svg>
     </span>
-    <span data-copy-text>Copy</span>
   </button>
 </div>
