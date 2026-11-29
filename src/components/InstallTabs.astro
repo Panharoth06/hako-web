@@ -1,4 +1,5 @@
 ---
+import Badge from '@/components/Badge.astro';
 import CopyCommand from '@/components/CopyCommand.astro';
 import ShinyText from '@/components/ShinyText.astro';
 import type { PlatformDownloadLinks } from '@/lib/releases';
@@ -11,10 +12,10 @@ const { downloads } = Astro.props;
 ---
 
 <div
-  class="install-console on-console console-stage overflow-hidden rounded-[20px] bg-console"
+  class="install-console on-console console-stage overflow-hidden rounded-card bg-console"
   data-install-tabs
 >
-  <div class="flex items-center justify-between gap-4 border-b border-console-border px-5 py-2.5 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-console-border px-5 py-2.5 sm:px-6">
     <div class="flex items-center gap-2.5">
       <span class="h-2 w-2 rounded-full bg-console-success" aria-hidden="true"></span>
       <span class="text-sm font-medium text-console-fg">
@@ -22,20 +23,20 @@ const { downloads } = Astro.props;
           Install Hako
         </ShinyText>
       </span>
-      <span class="os-only os-only--macos rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+      <Badge variant="console" class="os-only os-only--macos">
         macOS detected
-      </span>
-      <span class="os-only os-only--windows rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+      </Badge>
+      <Badge variant="console" class="os-only os-only--windows">
         Windows detected
-      </span>
-      <span class="os-only os-only--linux rounded-md bg-console-raised px-2 py-0.5 font-mono text-[11px] text-console-muted console-ring">
+      </Badge>
+      <Badge variant="console" class="os-only os-only--linux">
         Linux detected
-      </span>
+      </Badge>
     </div>
     <a
       href="/changelog"
       aria-label={`View ${downloads.tag} release notes`}
-      class="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 font-mono text-xs tabular-nums text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console-raised hover:text-console-fg"
+      class="inline-flex min-h-10 items-center gap-1.5 rounded-control px-2.5 font-mono text-xs tabular-nums text-console-muted transition-colors duration-150 ease-snappy hover:bg-console-raised hover:text-console-fg"
     >
       <span>{downloads.tag}</span>
       <span aria-hidden="true">-&gt;</span>
@@ -45,7 +46,7 @@ const { downloads } = Astro.props;
   <div
     role="tablist"
     aria-label="Operating system installation options"
-    class="flex gap-2 overflow-x-auto border-b border-console-border px-4 sm:px-6"
+    class="flex gap-2 overflow-x-auto border-b border-console-border px-5 sm:px-6"
   >
     <button
       type="button"
@@ -54,7 +55,7 @@ const { downloads } = Astro.props;
       data-os-tab="macos"
       aria-selected="true"
       tabindex="0"
-      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-snappy hover:text-console-fg"
     >
       macOS
     </button>
@@ -65,7 +66,7 @@ const { downloads } = Astro.props;
       data-os-tab="windows"
       aria-selected="false"
       tabindex="-1"
-      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-snappy hover:text-console-fg"
     >
       Windows
     </button>
@@ -76,7 +77,7 @@ const { downloads } = Astro.props;
       data-os-tab="linux"
       aria-selected="false"
       tabindex="-1"
-      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg"
+      class="min-h-11 flex-none cursor-pointer px-3 py-2.5 text-[13px] font-medium text-console-muted transition-colors duration-150 ease-snappy hover:text-console-fg"
     >
       Linux
     </button>
@@ -90,9 +91,9 @@ const { downloads } = Astro.props;
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span class="inline-flex items-center gap-2 text-xs font-medium text-console-fg">
               Homebrew
-              <span class="rounded-md bg-console-raised px-2 py-0.5 font-mono text-xs font-normal text-console-muted console-ring">
+              <Badge variant="console" class="font-normal">
                 recommended
-              </span>
+              </Badge>
             </span>
             <span class="font-mono text-xs text-console-subtle">Apple Silicon &amp; Intel</span>
           </div>
@@ -114,13 +115,13 @@ const { downloads } = Astro.props;
           <div class="flex flex-wrap items-center gap-2">
             <a
               href={downloads.macArmDmg}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               Apple Silicon (.dmg)
             </a>
             <a
               href={downloads.macIntelDmg}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               Intel (.dmg)
             </a>
@@ -133,7 +134,7 @@ const { downloads } = Astro.props;
           </a>
         </div>
 
-        <p class="console-ring flex gap-3 rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+        <p class="console-ring flex gap-3 rounded-panel bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
           <span
             class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-console-warning"
             aria-hidden="true"
@@ -163,9 +164,9 @@ const { downloads } = Astro.props;
           <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span class="inline-flex items-center gap-2 text-xs font-medium text-console-fg">
               Scoop
-              <span class="rounded-md bg-console-raised px-2 py-0.5 font-mono text-xs font-normal text-console-muted console-ring">
+              <Badge variant="console" class="font-normal">
                 recommended
-              </span>
+              </Badge>
             </span>
             <span class="font-mono text-xs text-console-subtle">Windows 10/11 x64</span>
           </div>
@@ -181,19 +182,19 @@ const { downloads } = Astro.props;
           <div class="flex flex-wrap items-center gap-2">
             <a
               href={downloads.winSetupExe}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               Installer (.exe)
             </a>
             <a
               href={downloads.winMsi}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               MSI (.msi)
             </a>
             <a
               href={downloads.winPortableZip}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               Portable (.zip)
             </a>
@@ -206,7 +207,7 @@ const { downloads } = Astro.props;
           </a>
         </div>
 
-        <p class="console-ring rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+        <p class="console-ring rounded-panel bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
           Scoop handles automatic updates. Use Portable (.zip) for no-install runs.
         </p>
       </div>
@@ -236,25 +237,25 @@ const { downloads } = Astro.props;
           <div class="flex flex-wrap items-center gap-2">
             <a
               href={downloads.linuxAmd64AppImage}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               AppImage (x64)
             </a>
             <a
               href={downloads.linuxArm64AppImage}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               AppImage (arm64)
             </a>
             <a
               href={downloads.linuxAmd64Deb}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               .deb (x64)
             </a>
             <a
               href={downloads.linuxX64Rpm}
-              class="press-scale console-ring inline-flex min-h-10 items-center rounded-lg bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-console"
+              class="press-scale console-ring inline-flex min-h-10 items-center rounded-control bg-console-raised px-3.5 text-xs font-medium text-console-fg transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:bg-console"
             >
               .rpm (x64)
             </a>
@@ -267,7 +268,7 @@ const { downloads } = Astro.props;
           </a>
         </div>
 
-        <p class="console-ring flex gap-3 rounded-[14px] bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
+        <p class="console-ring flex gap-3 rounded-panel bg-console-raised px-4 py-3 text-xs leading-relaxed text-console-muted">
           <span
             class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-console-warning"
             aria-hidden="true"

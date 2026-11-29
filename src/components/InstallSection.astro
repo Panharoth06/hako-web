@@ -1,0 +1,24 @@
+---
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import InstallTabs from '@/components/InstallTabs.astro';
+import type { PlatformDownloadLinks } from '@/lib/releases';
+
+interface Props {
+  downloads: PlatformDownloadLinks;
+}
+
+const { downloads } = Astro.props;
+---
+
+<Section id="install" tone="band">
+  <SectionHeading
+    eyebrow="Download"
+    title="Install in one command."
+    description="Native builds for macOS, Windows, and Linux with SHA-256 verification."
+  />
+
+  <div data-scroll-reveal class="mx-auto mt-10 max-w-3xl">
+    <InstallTabs downloads={downloads} />
+  </div>
+</Section>

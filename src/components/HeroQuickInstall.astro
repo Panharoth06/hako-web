@@ -1,4 +1,5 @@
 ---
+import ButtonLink from '@/components/ButtonLink.astro';
 import { HERO_INSTALL_OPTIONS, OS_LIST } from '@/lib/os';
 
 const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
@@ -17,11 +18,7 @@ const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
   data-unknown-aria={fallbackOption.copyAriaLabel}
 >
   <div class="flex flex-wrap items-center justify-center gap-3">
-    <a
-      href="#install"
-      data-hero-cta
-      class="press-scale inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary ps-5 pe-4.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"
-    >
+    <ButtonLink href="#install" data-hero-cta variant="primary" size="md">
       {OS_LIST.map((os) => (
         <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].ctaLabel}</span>
       ))}
@@ -40,25 +37,22 @@ const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
         <path d="M12 5v14"></path>
         <path d="m19 12-7 7-7-7"></path>
       </svg>
-    </a>
+    </ButtonLink>
 
-    <a
-      href="/docs/getting-started"
-      class="press-scale surface-ring-interactive inline-flex min-h-11 items-center rounded-xl bg-surface px-5 text-sm font-medium text-fg hover:bg-surface-muted"
-    >
+    <ButtonLink href="/docs/getting-started" variant="secondary" size="md">
       Read the docs
-    </a>
+    </ButtonLink>
   </div>
 
   <div class="w-full max-w-2xl">
-    <div class="on-console console-stage flex items-center gap-1.5 rounded-2xl bg-console p-1.5">
-      <div class="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-console-raised px-3 py-2 font-mono text-xs leading-relaxed text-console-fg sm:gap-2.5 sm:px-3.5 sm:text-[13px]">
+    <div class="on-console console-stage flex items-center gap-1.5 rounded-frame bg-console p-1.5">
+      <div class="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-control bg-console-raised px-3 py-2 font-mono text-xs leading-relaxed text-console-fg sm:gap-2.5 sm:px-3.5 sm:text-[13px]">
         <span class="shrink-0 select-none text-console-subtle" aria-hidden="true">
           {OS_LIST.map((os) => (
             <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].prompt}</span>
           ))}
         </span>
-        <code class="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-start [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <code class="block min-w-0 flex-1 whitespace-pre-wrap break-all text-start">
           {OS_LIST.map((os) => (
             <span class={`os-only os-only--${os}`}>{HERO_INSTALL_OPTIONS[os].command}</span>
           ))}
@@ -71,7 +65,7 @@ const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
           data-copy-command={fallbackOption.command}
           data-hero-copy
           aria-label={fallbackOption.copyAriaLabel}
-          class="group press-scale console-ring inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-console-raised text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:text-console-fg data-[copied=true]:text-console-success"
+          class="group press-scale console-ring inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-control bg-console-raised text-console-muted transition-[color,background-color,box-shadow,scale] duration-150 ease-snappy hover:text-console-fg data-[copied=true]:text-console-success"
         >
           <span
             class="relative inline-flex h-3.5 w-3.5 items-center justify-center"
@@ -108,13 +102,6 @@ const fallbackOption = HERO_INSTALL_OPTIONS.unknown;
             </svg>
           </span>
         </button>
-
-        <a
-          href="#install"
-          class="inline-flex min-h-10 shrink-0 items-center rounded-[10px] px-2.5 font-mono text-xs text-console-muted transition-colors duration-150 hover:bg-console-raised hover:text-console-fg sm:px-3"
-        >
-          More
-        </a>
       </div>
     </div>
   </div>

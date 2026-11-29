@@ -2,6 +2,8 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Badge from '@/components/Badge.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
 import ShinyText from '@/components/ShinyText.astro';
 import { buildDownloadLinks, getHakoReleases, RELEASES_URL } from '@/lib/releases';
 
@@ -68,7 +70,7 @@ function renderReleaseNotes(notes: string): string {
   title="Changelog · Hako"
   description="Release notes, signed desktop installers, and SHA-256 checksums for Hako."
 >
-  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+  <div class="page-frame py-12 lg:py-16">
     <div class="flex flex-wrap items-end justify-between gap-6 pb-8">
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
@@ -83,11 +85,7 @@ function renderReleaseNotes(notes: string): string {
             Releases
           </ShinyText>
         </p>
-        <h1
-          id="main-heading"
-          tabindex="-1"
-          class="mt-2.5 text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-fg"
-        >
+        <h1 id="main-heading" tabindex="-1" class="mt-2.5 text-page-title font-semibold text-fg">
           <ShinyText
             color="#e5e9f0"
             shineColor="#ffffff"
@@ -104,15 +102,16 @@ function renderReleaseNotes(notes: string): string {
           checksums.
         </p>
       </div>
-      <a
+      <ButtonLink
         href={RELEASES_URL}
         target="_blank"
         rel="noreferrer"
-        class="press-scale surface-ring-interactive inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface px-4 text-xs font-medium text-fg hover:bg-surface-muted"
+        variant="secondary"
+        size="sm"
       >
         <span>All GitHub Releases</span>
         <span aria-hidden="true">-&gt;</span>
-      </a>
+      </ButtonLink>
     </div>
 
     <ol class="border-t border-border">
@@ -123,10 +122,9 @@ function renderReleaseNotes(notes: string): string {
             <div class="flex min-w-0 flex-wrap items-center gap-2.5 md:flex-col md:items-start">
               <h2 class="font-mono text-lg font-semibold tabular-nums text-fg">{release.tag}</h2>
               {index === 0 && (
-                <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
-                  <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                <Badge variant="success" dot>
                   Latest
-                </span>
+                </Badge>
               )}
               <time
                 datetime={release.publishedAt}
@@ -138,39 +136,47 @@ function renderReleaseNotes(notes: string): string {
 
             <div class="min-w-0">
               <div
-                class="release-notes max-w-[64ch]"
+                class="prose-hako prose-release max-w-[64ch]"
                 set:html={renderReleaseNotes(release.notes)}
               />
 
               <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-                <a
+                <ButtonLink
                   href={links.macArmDmg}
                   data-os-link="macos"
-                  class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  variant="secondary"
+                  size="xs"
+                  class="text-fg-muted hover:text-fg"
                 >
                   macOS arm64 (.dmg)
-                </a>
-                <a
+                </ButtonLink>
+                <ButtonLink
                   href={links.macIntelDmg}
                   data-os-link="macos"
-                  class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  variant="secondary"
+                  size="xs"
+                  class="text-fg-muted hover:text-fg"
                 >
                   macOS x64 (.dmg)
-                </a>
-                <a
+                </ButtonLink>
+                <ButtonLink
                   href={links.winSetupExe}
                   data-os-link="windows"
-                  class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  variant="secondary"
+                  size="xs"
+                  class="text-fg-muted hover:text-fg"
                 >
                   Windows (.exe)
-                </a>
-                <a
+                </ButtonLink>
+                <ButtonLink
                   href={links.linuxAmd64AppImage}
                   data-os-link="linux"
-                  class="press-scale surface-ring-interactive inline-flex min-h-10 items-center rounded-lg bg-surface px-3.5 text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  variant="secondary"
+                  size="xs"
+                  class="text-fg-muted hover:text-fg"
                 >
                   Linux x64 (.AppImage)
-                </a>
+                </ButtonLink>
                 <a
                   href={links.checksumsUrl}
                   class="inline-flex min-h-10 items-center px-2 font-mono text-xs text-accent underline-offset-4 hover:underline md:ms-auto"
@@ -185,95 +191,3 @@ function renderReleaseNotes(notes: string): string {
     </ol>
   </div>
 </BaseLayout>
-
-<style is:global>
-  .release-notes > :first-child {
-    margin-block-start: 0;
-  }
-  .release-notes h1,
-  .release-notes h2,
-  .release-notes h3,
-  .release-notes h4,
-  .release-notes h5,
-  .release-notes h6 {
-    margin-block-start: 1.5rem;
-    margin-block-end: 0.5rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--hl-fg);
-  }
-  .release-notes p {
-    margin-block-start: 0.625rem;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--hl-fg-muted);
-  }
-  .release-notes ul,
-  .release-notes ol {
-    margin-block-start: 0.625rem;
-    padding-inline-start: 1.25rem;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--hl-fg-muted);
-  }
-  .release-notes ul {
-    list-style-type: disc;
-  }
-  .release-notes ol {
-    list-style-type: decimal;
-  }
-  .release-notes li {
-    margin-block-start: 0.25rem;
-  }
-  .release-notes li::marker {
-    color: var(--hl-border-strong);
-  }
-  .release-notes strong {
-    font-weight: 600;
-    color: var(--hl-fg);
-  }
-  .release-notes a {
-    color: var(--hl-accent);
-    text-decoration: underline;
-    text-underline-position: from-font;
-    text-underline-offset: 3px;
-    overflow-wrap: anywhere;
-  }
-  .release-notes code:not(pre code) {
-    border-radius: 0.375rem;
-    border: 1px solid var(--hl-border);
-    background-color: var(--hl-surface-muted);
-    padding: 0.1rem 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--hl-fg);
-    overflow-wrap: anywhere;
-  }
-  .release-notes pre {
-    margin-block-start: 0.75rem;
-    max-width: 100%;
-    overflow-x: auto;
-    border-radius: 0.75rem;
-    box-shadow: var(--hl-shadow-console-card);
-    background-color: var(--hl-console);
-    padding: 0.875rem 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    color: var(--hl-console-fg);
-  }
-  .release-notes blockquote {
-    margin-block-start: 0.75rem;
-    border-inline-start: 2px solid var(--hl-border-strong);
-    padding-inline-start: 0.875rem;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--hl-fg-muted);
-  }
-  .release-notes hr {
-    margin-block-start: 1.5rem;
-    border: 0;
-    border-block-start: 1px solid var(--hl-border);
-  }
-</style>

@@ -1,0 +1,194 @@
+---
+import ScrollReveal from '@/components/ScrollReveal.astro';
+import ShinyText from '@/components/ShinyText.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string | [string, string];
+  description?: string;
+  variant?: 'centered' | 'split' | 'start';
+  size?: 'section' | 'cta';
+  tone?: 'light' | 'console';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  variant = 'centered',
+  size = 'section',
+  tone = 'light',
+  class: className,
+} = Astro.props;
+
+const titleLines = Array.isArray(title) ? title : [title];
+const isConsole = tone === 'console';
+const titleSize = size === 'cta' ? 'text-cta' : 'text-section';
+const titleTone = isConsole ? 'text-console-fg' : 'text-fg';
+const mutedTone = isConsole ? 'text-console-muted' : 'text-fg-muted';
+const eyebrowTone = isConsole ? 'text-console-accent' : 'text-accent';
+
+const revealProps = {
+  highlightColor: null,
+  mode: 'scrub' as const,
+  splitBy: 'words' as const,
+  effect: 'fade' as const,
+  stagger: 0.05,
+  duration: 0.8,
+  smoothing: 0,
+  baseOpacity: 0.1,
+  baseRotation: 0,
+  baseOffset: 0,
+  enableBlur: true,
+  blurStrength: 4,
+};
+---
+
+{variant === 'centered' && (
+  <div class:list={['mx-auto max-w-3xl text-center', className]}>
+    {eyebrow && (
+      <p data-text-fade class:list={['font-mono text-xs uppercase tracking-[0.08em]', eyebrowTone]}>
+        <ShinyText
+          color="#38bdf8"
+          shineColor="#e0f2fe"
+          lightColor={isConsole ? undefined : '#0369a1'}
+          lightShineColor={isConsole ? undefined : '#38bdf8'}
+          trigger="view"
+          speed={1.8}
+        >
+          {eyebrow}
+        </ShinyText>
+      </p>
+    )}
+    <ScrollReveal
+      as="h2"
+      {...revealProps}
+      containerClassName={`${eyebrow ? 'mt-3' : ''} ${titleSize} font-semibold ${titleTone}`}
+    >
+      {titleLines.map((line, index) => (
+        <span
+          class:list={[
+            'block',
+            index === titleLines.length - 1 && titleLines.length > 1 && mutedTone,
+          ]}
+        >
+          {line}
+          {index < titleLines.length - 1 ? ' ' : ''}
+        </span>
+      ))}
+    </ScrollReveal>
+    {description && (
+      <ScrollReveal
+        {...revealProps}
+        containerClassName={`mx-auto mt-4 max-w-[52ch] text-base leading-relaxed ${mutedTone}`}
+      >
+        {description}
+      </ScrollReveal>
+    )}
+  </div>
+)}
+
+{variant === 'split' && (
+  <div class:list={['grid gap-6 lg:grid-cols-12 lg:items-end', className]}>
+    <div class="lg:col-span-7">
+      {eyebrow && (
+        <p
+          data-text-fade
+          class:list={['font-mono text-xs uppercase tracking-[0.08em]', eyebrowTone]}
+        >
+          <ShinyText
+            color="#38bdf8"
+            shineColor="#e0f2fe"
+            lightColor={isConsole ? undefined : '#0369a1'}
+            lightShineColor={isConsole ? undefined : '#38bdf8'}
+            trigger="view"
+            speed={1.8}
+          >
+            {eyebrow}
+          </ShinyText>
+        </p>
+      )}
+      <ScrollReveal
+        as="h2"
+        {...revealProps}
+        containerClassName={`${eyebrow ? 'mt-3' : ''} ${titleSize} font-semibold ${titleTone}`}
+      >
+        {titleLines.map((line, index) => (
+          <span
+            class:list={[
+              'block',
+              index === titleLines.length - 1 && titleLines.length > 1 && mutedTone,
+            ]}
+          >
+            {line}
+            {index < titleLines.length - 1 ? ' ' : ''}
+          </span>
+        ))}
+      </ScrollReveal>
+    </div>
+    <div class="lg:col-span-5">
+      {description && (
+        <ScrollReveal
+          {...revealProps}
+          containerClassName={`max-w-[52ch] text-base leading-relaxed ${mutedTone} lg:ms-auto`}
+        >
+          {description}
+        </ScrollReveal>
+      )}
+      <slot name="aside" />
+    </div>
+  </div>
+)}
+
+{variant === 'start' && (
+  <div class:list={['flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between', className]}>
+    <div class="min-w-0 max-w-2xl">
+      {eyebrow && (
+        <p
+          data-text-fade
+          class:list={['font-mono text-xs uppercase tracking-[0.08em]', eyebrowTone]}
+        >
+          <ShinyText
+            color="#38bdf8"
+            shineColor="#e0f2fe"
+            lightColor={isConsole ? undefined : '#0369a1'}
+            lightShineColor={isConsole ? undefined : '#38bdf8'}
+            trigger="view"
+            speed={1.8}
+          >
+            {eyebrow}
+          </ShinyText>
+        </p>
+      )}
+      <ScrollReveal
+        as="h2"
+        {...revealProps}
+        containerClassName={`${eyebrow ? 'mt-3' : ''} ${titleSize} font-semibold ${titleTone}`}
+      >
+        {titleLines.map((line, index) => (
+          <span
+            class:list={[
+              'block',
+              index === titleLines.length - 1 && titleLines.length > 1 && mutedTone,
+            ]}
+          >
+            {line}
+            {index < titleLines.length - 1 ? ' ' : ''}
+          </span>
+        ))}
+      </ScrollReveal>
+      {description && (
+        <ScrollReveal
+          {...revealProps}
+          containerClassName={`mt-4 max-w-[52ch] text-base leading-relaxed ${mutedTone}`}
+        >
+          {description}
+        </ScrollReveal>
+      )}
+    </div>
+    <div class="shrink-0">
+      <slot name="aside" />
+    </div>
+  </div>
+)}

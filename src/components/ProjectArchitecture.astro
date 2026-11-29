@@ -1,0 +1,142 @@
+---
+import Badge from '@/components/Badge.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import ShinyText from '@/components/ShinyText.astro';
+import { GITHUB_URL } from '@/lib/releases';
+
+const bootstrapSteps = [
+  {
+    step: '01',
+    title: 'Pick host from ~/.ssh/config',
+    detail:
+      'Import existing SSH hosts, ProxyJump bastions, and ssh-agent identities without copying keys into another config.',
+    meta: 'ssh-agent · ProxyJump',
+  },
+  {
+    step: '02',
+    title: 'Verify & upload hako-agent',
+    detail:
+      'Detects remote amd64 or arm64 architecture, uploads the static Go binary to ~/.cache/hako/hako-agent, and checks SHA-256.',
+    meta: 'SHA-256 verified',
+  },
+  {
+    step: '03',
+    title: 'Stream --stdio & exit clean',
+    detail:
+      'Multiplexes Docker stats, logs, and PTY over stdin/stdout—then exits and frees all memory when you disconnect.',
+    meta: '0 lingering services',
+  },
+];
+
+const architectureSpecs = [
+  {
+    tag: '< 50 MiB RAM',
+    title: 'Static Go server agent',
+    body: 'Talks raw HTTP to /var/run/docker.sock and reads /proc directly without a heavy Docker SDK, bounded by GOMEMLIMIT=36MiB and GOGC=50.',
+  },
+  {
+    tag: 'Tauri 2 · Rust · Vue 3',
+    title: 'Native desktop workspace',
+    body: 'Runs locally on macOS, Windows, and Linux with a native Rust backend, local SQLite metrics cache, and embedded xterm.js shells.',
+  },
+  {
+    tag: 'Signed releases',
+    title: 'In-app & CLI updates',
+    body: 'Checks signed GitHub Releases automatically via Settings -> About -> Check for Updates, or updates via Homebrew, Scoop, and curl.',
+  },
+  {
+    tag: 'MIT Open Source',
+    title: 'Inspectable & extensible',
+    body: 'Full desktop, Rust core, and Go agent source is open under the MIT License with build instructions and contributor guidelines.',
+  },
+];
+---
+
+<Section id="architecture">
+  <SectionHeading
+    eyebrow="Architecture"
+    title={['Zero web panel.', 'Under 50 MiB on host.']}
+    description="Most Docker dashboards require a persistent web UI or extra exposed ports. Hako runs on your computer and connects directly like ssh or a database client."
+    variant="split"
+  />
+
+  <!-- SSH Auto-Bootstrap Lifecycle -->
+  <div
+    data-scroll-reveal
+    class="on-console console-stage mt-10 overflow-hidden rounded-card bg-console"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-console-border px-5 py-3 sm:px-6">
+      <span class="font-mono text-xs uppercase tracking-[0.08em] text-console-fg">
+        SSH auto-bootstrap lifecycle
+      </span>
+      <span class="font-mono text-xs text-console-subtle">
+        ~/.ssh/config -&gt; ~/.cache/hako/hako-agent --stdio
+      </span>
+    </div>
+
+    <ol class="grid divide-y divide-console-border md:grid-cols-3 md:divide-x md:divide-y-0">
+      {bootstrapSteps.map((item) => (
+        <li class="flex flex-col justify-between gap-4 p-5 sm:p-6">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold tabular-nums text-console-accent">
+                {item.step}
+              </span>
+              <Badge variant="console">{item.meta}</Badge>
+            </div>
+            <h3 class="mt-3 text-base font-semibold tracking-tight text-console-fg">
+              {item.title}
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-console-muted">{item.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <!-- Desktop & Server Spec Sheet -->
+  <ul data-scroll-reveal class="mt-10 border-t border-border">
+    {architectureSpecs.map((spec, index) => (
+      <li class="grid gap-3 border-b border-border py-6 sm:grid-cols-[3.5rem_minmax(0,14rem)_minmax(0,1fr)] sm:gap-8">
+        <span class="hidden font-mono text-xs tabular-nums text-fg-subtle sm:block">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <div>
+          <Badge variant="accent">{spec.tag}</Badge>
+          <h3 class="mt-3 text-base font-semibold tracking-tight text-fg">
+            <ShinyText
+              color="#e5e9f0"
+              shineColor="#ffffff"
+              lightColor="#000000"
+              lightShineColor="#525252"
+              trigger="hover"
+              speed={1.4}
+              shineWidth={55}
+            >
+              {spec.title}
+            </ShinyText>
+          </h3>
+        </div>
+        <p class="max-w-[58ch] text-sm leading-relaxed text-fg-muted">{spec.body}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div data-scroll-reveal class="mt-6 flex flex-wrap items-center gap-6 text-xs sm:justify-between">
+    <a
+      href="/docs/getting-started"
+      class="inline-flex min-h-10 items-center font-medium text-accent underline-offset-4 hover:underline"
+    >
+      Getting started guide -&gt;
+    </a>
+    <a
+      href={`${GITHUB_URL}/blob/main/CONTRIBUTING.md`}
+      target="_blank"
+      rel="noreferrer"
+      class="inline-flex min-h-10 items-center font-mono text-fg-muted transition-colors duration-150 hover:text-fg"
+    >
+      Build from source (CONTRIBUTING.md) -&gt;
+    </a>
+  </div>
+</Section>

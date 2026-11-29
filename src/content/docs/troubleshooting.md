@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting & Uninstall
-description: Resolve common macOS Gatekeeper, Linux FUSE, and Docker socket permission issues.
-order: 3
+description: Resolve common macOS Gatekeeper, Linux FUSE, Docker socket permission, and local cache issues.
+order: 4
 section: Operations
 ---
 
@@ -42,6 +42,10 @@ Or extract and run the AppImage directly:
 ```bash
 ~/.local/bin/hako --appimage-extract && ./squashfs-root/AppRun
 ```
+
+## Local Desktop Metrics & Cache
+
+You can inspect or clear cached logs, events, and container stats history anytime under **Settings → Storage**.
 
 ## Uninstalling Hako
 

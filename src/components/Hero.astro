@@ -1,0 +1,201 @@
+---
+import HeroQuickInstall from '@/components/HeroQuickInstall.astro';
+import LaserFlow from '@/components/LaserFlow.astro';
+import ShinyText from '@/components/ShinyText.astro';
+
+interface Props {
+  latestTag: string;
+}
+
+const { latestTag } = Astro.props;
+---
+
+<section class="relative isolate overflow-x-clip">
+  <div
+    class="hero-laser-flow pointer-events-none absolute inset-x-0 -top-[3.25rem] bottom-0 z-0"
+    aria-hidden="true"
+  >
+    <LaserFlow
+      surfaceSelector="[data-laser-surface]"
+      beamPosition={0.86}
+      color="#38bdf8"
+      lightColor="#0369a1"
+      intensity={1.05}
+      beamWidth={1.1}
+      flare={0.85}
+      spread={1.3}
+      spill={0.85}
+      fog={0.14}
+      dust={0.9}
+      streaks={1.2}
+      dots={0.75}
+      pulse={1.1}
+      speed={1.3}
+      mouseInteraction={true}
+      intro={true}
+    />
+  </div>
+  <div class="page-frame relative z-10 pb-16 pt-12 sm:pt-16 lg:pb-24 lg:pt-20">
+    <div class="mx-auto max-w-4xl text-center">
+      <div data-hero-scroll-fade>
+        <a
+          href="/changelog"
+          data-hero-enter
+          style="--enter-delay: 0ms"
+          class="press-scale surface-ring-interactive inline-flex min-h-10 items-center gap-2.5 rounded-full bg-surface px-4 font-mono text-xs text-fg-muted hover:text-fg"
+        >
+          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="tabular-nums text-fg">{latestTag}</span>
+          <span aria-hidden="true" class="text-fg-subtle">
+            {' '}
+            /{' '}
+          </span>
+          <span>
+            <ShinyText
+              color="#a1aab8"
+              shineColor="#f3f5f8"
+              lightColor="#525252"
+              lightShineColor="#000000"
+              trigger="loop"
+              delay={0.6}
+              speed={2.2}
+            >
+              SSH auto-bootstrap &amp; mTLS
+            </ShinyText>
+          </span>
+          <span aria-hidden="true" class="text-fg-subtle">
+            -&gt;
+          </span>
+        </a>
+      </div>
+
+      <h1 id="main-heading" tabindex="-1" class="mt-7 text-display font-semibold text-fg">
+        <span class="block" data-hero-scroll-fade>
+          <span class="block" data-hero-enter style="--enter-delay: 50ms">
+            <ShinyText
+              color="#e5e9f0"
+              shineColor="#ffffff"
+              lightColor="#000000"
+              lightShineColor="#525252"
+              trigger="view"
+              speed={2.2}
+              shineWidth={45}
+            >
+              Remote Docker,
+            </ShinyText>
+          </span>
+        </span>
+        <span class="block text-fg-muted" data-hero-scroll-fade>
+          <span class="block" data-hero-enter style="--enter-delay: 90ms">
+            <ShinyText
+              color="#9aa4b2"
+              shineColor="#f3f5f8"
+              lightColor="#525252"
+              lightShineColor="#000000"
+              trigger="loop"
+              delay={0.5}
+              speed={2.4}
+              shineWidth={40}
+            >
+              without the web panel.
+            </ShinyText>
+          </span>
+        </span>
+      </h1>
+
+      <div data-hero-scroll-fade>
+        <p
+          data-hero-enter
+          style="--enter-delay: 130ms"
+          class="mx-auto mt-6 max-w-[44ch] text-base leading-[1.65] text-fg-muted sm:text-[17px]"
+        >
+          Monitor containers, Compose stacks, logs, and shells on remote Linux servers directly from
+          your desktop.
+        </p>
+      </div>
+
+      <div data-hero-scroll-fade>
+        <div data-hero-enter style="--enter-delay: 170ms">
+          <HeroQuickInstall />
+        </div>
+      </div>
+
+      <div data-hero-scroll-fade>
+        <p
+          data-hero-enter
+          style="--enter-delay: 210ms"
+          class="mt-5 font-mono text-xs text-fg-muted"
+        >
+          MIT Open Source · macOS, Windows &amp; Linux
+        </p>
+      </div>
+    </div>
+
+    <!-- Framed Desktop Capture Stage -->
+    <div data-hero-enter style="--enter-delay: 240ms" class="mt-14 sm:mt-20">
+      <div
+        data-laser-surface
+        class="preview-stage overflow-hidden rounded-card bg-stage p-2 sm:p-2.5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 font-mono text-xs text-stage-muted">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-stage-success" aria-hidden="true"></span>
+            Captured live
+          </span>
+          <span class="tabular-nums">prod-node · SSH 10.24.10.14 · 2s stream</span>
+        </div>
+
+        <figure class="overflow-hidden rounded-panel bg-stage-raised ring-1 ring-stage-border">
+          <img
+            src="/images/hako-preview-dark.png"
+            alt="Hako desktop application in dark mode monitoring live Linux host CPU, memory, network throughput, and load average over SSH"
+            width="3024"
+            height="1906"
+            decoding="async"
+            class="preview-capture--dark aspect-[3024/1906] h-auto w-full object-cover object-top"
+          />
+          <img
+            src="/images/hako-preview-light.png"
+            alt="Hako desktop application in light mode monitoring live Linux host CPU, memory, network throughput, and load average over SSH"
+            width="3024"
+            height="1906"
+            decoding="async"
+            class="preview-capture--light aspect-[3024/1906] h-auto w-full object-cover object-top"
+          />
+          <figcaption class="border-t border-stage-border">
+            <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-5">
+              <span class="font-mono text-xs text-stage-muted">prod-node · SSH</span>
+              <dl class="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs tabular-nums">
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">CPU</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">5.3%</span>
+                    <span class="preview-value--light">6.8%</span>
+                  </dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Memory</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">46.6%</span>
+                    <span class="preview-value--light">46.8%</span>
+                  </dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Disk</dt>
+                  <dd class="text-stage-fg">22.6 / 86.1 GiB</dd>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <dt class="text-stage-subtle">Agent</dt>
+                  <dd class="text-stage-fg">
+                    <span class="preview-value--dark">16.8 / 50 MiB</span>
+                    <span class="preview-value--light">16.9 / 50 MiB</span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

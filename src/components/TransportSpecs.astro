@@ -1,5 +1,7 @@
 ---
-import ScrollReveal from '@/components/ScrollReveal.astro';
+import Badge from '@/components/Badge.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
 import ShinyText from '@/components/ShinyText.astro';
 import { GITHUB_URL } from '@/lib/releases';
 
@@ -22,49 +24,29 @@ const invariants = [
 ];
 ---
 
-<section class="border-t border-border bg-surface/40">
-  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-    <div class="mx-auto max-w-2xl text-center">
-      <p data-text-fade class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
-        <ShinyText
-          color="#38bdf8"
-          shineColor="#e0f2fe"
-          lightColor="#0369a1"
-          lightShineColor="#38bdf8"
-          trigger="view"
-          speed={1.8}
-        >
-          Transports
-        </ShinyText>
-      </p>
-      <ScrollReveal
-        as="h2"
-        highlightColor={null}
-        mode="scrub"
-        splitBy="words"
-        effect="fade"
-        stagger={0.05}
-        duration={0.8}
-        smoothing={0}
-        baseOpacity={0.1}
-        baseRotation={0}
-        baseOffset={0}
-        enableBlur={true}
-        blurStrength={4}
-        containerClassName="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-fg"
-      >
-        <span class="block">Two transports.</span>
-        <span class="block text-fg-muted">Same workspace.</span>
-      </ScrollReveal>
-    </div>
+<Section tone="band">
+  <SectionHeading
+    eyebrow="Transports"
+    title={['Two transports.', 'Same workspace.']}
+    variant="start"
+  >
+    <a
+      slot="aside"
+      href="/docs/ssh-and-mtls"
+      class="inline-flex min-h-10 items-center font-medium text-accent underline-offset-4 hover:underline"
+    >
+      SSH vs mTLS guide -&gt;
+    </a>
+  </SectionHeading>
 
-    <!-- Primary Visual Transport Plates -->
-    <div data-scroll-reveal class="mt-10 grid gap-6 lg:grid-cols-2">
+  <!-- Primary Visual Transport Plates -->
+  <div data-scroll-reveal class="surface-ring mt-10 overflow-hidden rounded-card bg-surface">
+    <div class="grid divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
       <!-- Plate 01: SSH auto-bootstrap -->
-      <article class="surface-ring flex flex-col overflow-hidden rounded-[20px] bg-surface p-5 sm:p-6">
+      <article class="flex flex-col p-5 sm:p-6 lg:p-8">
         <div
           aria-hidden="true"
-          class="on-console console-ring flex h-48 items-center justify-center overflow-hidden rounded-[14px] bg-console bg-[radial-gradient(var(--hl-console-border)_1px,transparent_1px)] bg-size-[12px_12px] p-3 sm:h-68 sm:p-4"
+          class="on-console console-ring flex aspect-[520/260] items-center justify-center overflow-hidden rounded-panel bg-console bg-[radial-gradient(var(--hl-console-border)_1px,transparent_1px)] bg-size-[12px_12px] p-3 sm:p-4"
         >
           <svg viewBox="0 0 520 260" class="h-full w-full" fill="none">
             {/* Cartographic corner brackets & scale ticks */}
@@ -380,19 +362,19 @@ const invariants = [
                 SSH auto-bootstrap
               </ShinyText>
             </h3>
-            <code class="shrink-0 rounded-md bg-surface-muted px-2.5 py-1 font-mono text-xs text-fg-muted surface-ring">
-              --stdio
-            </code>
+            <Badge variant="muted">--stdio</Badge>
           </div>
-          <p class="mt-1 text-sm text-fg-muted">Zero open ports. Exits when you disconnect.</p>
+          <p class="mt-1 text-sm leading-relaxed text-fg-muted">
+            Zero open ports. Exits when you disconnect.
+          </p>
         </div>
       </article>
 
       <!-- Plate 02: Direct mTLS daemon -->
-      <article class="surface-ring flex flex-col overflow-hidden rounded-[20px] bg-surface p-5 sm:p-6">
+      <article class="flex flex-col p-5 sm:p-6 lg:p-8">
         <div
           aria-hidden="true"
-          class="on-console console-ring flex h-48 items-center justify-center overflow-hidden rounded-[14px] bg-console bg-[radial-gradient(var(--hl-console-border)_1px,transparent_1px)] bg-size-[12px_12px] p-3 sm:h-68 sm:p-4"
+          class="on-console console-ring flex aspect-[520/260] items-center justify-center overflow-hidden rounded-panel bg-console bg-[radial-gradient(var(--hl-console-border)_1px,transparent_1px)] bg-size-[12px_12px] p-3 sm:p-4"
         >
           <svg viewBox="0 0 520 260" class="h-full w-full" fill="none">
             {/* Cartographic corner brackets & scale ticks */}
@@ -701,44 +683,34 @@ const invariants = [
                 Direct mTLS daemon
               </ShinyText>
             </h3>
-            <code class="shrink-0 rounded-md bg-surface-muted px-2.5 py-1 font-mono text-xs text-fg-muted surface-ring">
-              :9443
-            </code>
+            <Badge variant="muted">:9443</Badge>
           </div>
-          <p class="mt-1 text-sm text-fg-muted">Pinned TLS 1.3 with scoped RBAC over systemd.</p>
+          <p class="mt-1 text-sm leading-relaxed text-fg-muted">
+            Pinned TLS 1.3 with scoped RBAC over systemd.
+          </p>
         </div>
       </article>
     </div>
 
-    <!-- Compact Security Invariants Strip -->
-    <div data-scroll-reveal class="surface-ring mt-6 overflow-hidden rounded-[20px] bg-surface">
-      <div class="flex flex-col divide-y divide-border lg:flex-row lg:items-center lg:justify-between lg:divide-x lg:divide-y-0">
-        <div class="grid flex-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {invariants.map((item) => (
-            <div class="flex items-baseline justify-between gap-3 px-5 py-3.5 sm:block sm:px-6 sm:py-4">
-              <p class="text-xs font-semibold tracking-tight text-fg">{item.label}</p>
-              <p class="font-mono text-[11px] text-fg-subtle sm:mt-0.5">{item.note}</p>
-            </div>
-          ))}
+    <!-- Compact Security Invariants Footer -->
+    <div class="grid gap-px border-t border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      {invariants.map((item) => (
+        <div class="flex items-baseline justify-between gap-3 bg-surface px-5 py-4 sm:block sm:px-6">
+          <p class="text-xs font-semibold tracking-tight text-fg">{item.label}</p>
+          <p class="font-mono text-[11px] text-fg-subtle sm:mt-0.5">{item.note}</p>
         </div>
+      ))}
 
-        <div class="flex items-center justify-between gap-5 px-5 py-3.5 text-xs sm:px-6 lg:shrink-0">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex min-h-10 items-center font-mono text-fg-muted transition-colors duration-150 hover:text-fg"
-          >
-            MIT Open Source
-          </a>
-          <a
-            href="/docs/ssh-and-mtls"
-            class="inline-flex min-h-10 items-center font-medium text-accent underline-offset-4 hover:underline"
-          >
-            Transport guide -&gt;
-          </a>
-        </div>
+      <div class="flex items-center bg-surface px-5 py-4 sm:px-6">
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex min-h-10 items-center font-mono text-xs text-fg-muted transition-colors duration-150 hover:text-fg"
+        >
+          MIT Open Source -&gt;
+        </a>
       </div>
     </div>
   </div>
-</section>
+</Section>

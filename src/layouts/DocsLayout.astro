@@ -14,13 +14,13 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
 ---
 
 <BaseLayout title={`${title} · Hako Docs`} description={description}>
-  <div class="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12 lg:px-8 lg:py-16">
+  <div class="page-frame grid grid-cols-1 gap-8 py-12 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12 lg:py-16">
     <aside aria-label="Documentation" class="min-w-0">
       <nav
         aria-label="Docs sidebar"
         class="border-b border-border pb-4 md:sticky md:top-24 md:border-0 md:pb-0"
       >
-        <p class="hidden px-3 pb-2.5 font-mono text-xs uppercase tracking-[0.06em] text-fg-subtle md:block">
+        <p class="hidden px-3 pb-2.5 font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle md:block">
           Documentation
         </p>
         <ul class="flex gap-1.5 overflow-x-auto md:block md:space-y-1">
@@ -32,7 +32,7 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
                   href={`/docs/${entry.id}`}
                   aria-current={active ? 'page' : undefined}
                   class:list={[
-                    'flex min-h-10 items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 text-[13px] transition-[background-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.2,0,0,1)] md:text-sm',
+                    'flex min-h-10 items-center justify-between gap-2 whitespace-nowrap rounded-control px-3 text-[13px] transition-[background-color,color,box-shadow] duration-150 ease-snappy md:text-sm',
                     active
                       ? 'surface-ring bg-surface font-medium text-fg'
                       : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
@@ -66,11 +66,7 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
           Documentation
         </ShinyText>
       </p>
-      <h1
-        id="main-heading"
-        tabindex="-1"
-        class="mt-2.5 text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-fg"
-      >
+      <h1 id="main-heading" tabindex="-1" class="mt-2.5 text-page-title font-semibold text-fg">
         <ShinyText
           color="#e5e9f0"
           shineColor="#ffffff"
@@ -83,87 +79,9 @@ const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.
         </ShinyText>
       </h1>
       <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-fg-muted">{description}</p>
-      <div class="hako-prose mt-8 border-t border-border pt-7">
+      <div class="prose-hako mt-8 border-t border-border pt-7">
         <slot />
       </div>
     </article>
   </div>
 </BaseLayout>
-
-<style is:global>
-  .hako-prose h2 {
-    margin-block-start: 2.25rem;
-    margin-block-end: 0.75rem;
-    font-size: 1.375rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--hl-fg);
-  }
-  .hako-prose h3 {
-    margin-block-start: 1.75rem;
-    margin-block-end: 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--hl-fg);
-  }
-  .hako-prose p,
-  .hako-prose ul,
-  .hako-prose ol {
-    margin-block-start: 0.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--hl-fg-muted);
-  }
-  .hako-prose ul,
-  .hako-prose ol {
-    padding-inline-start: 1.25rem;
-  }
-  .hako-prose ul {
-    list-style-type: disc;
-  }
-  .hako-prose ol {
-    list-style-type: decimal;
-  }
-  .hako-prose li {
-    margin-block-start: 0.35rem;
-  }
-  .hako-prose li::marker {
-    color: var(--hl-border-strong);
-  }
-  .hako-prose strong {
-    font-weight: 600;
-    color: var(--hl-fg);
-  }
-  .hako-prose a {
-    color: var(--hl-accent);
-    text-decoration: underline;
-    text-underline-position: from-font;
-    text-underline-offset: 3px;
-    overflow-wrap: anywhere;
-  }
-  .hako-prose code:not(pre code) {
-    border-radius: 0.375rem;
-    border: 1px solid var(--hl-border);
-    background-color: var(--hl-surface-muted);
-    padding: 0.1rem 0.375rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--hl-fg);
-    overflow-wrap: anywhere;
-  }
-  .hako-prose pre {
-    margin-block-start: 1rem;
-    max-width: 100%;
-    overflow-x: auto;
-    border-radius: 0.875rem;
-    box-shadow: var(--hl-shadow-console-card);
-    background-color: var(--hl-console);
-    padding: 1rem 1.125rem;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.65;
-    color: var(--hl-console-fg);
-  }
-</style>

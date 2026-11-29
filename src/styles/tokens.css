@@ -7,6 +7,7 @@
   --color-canvas: var(--hl-canvas);
   --color-surface: var(--hl-surface);
   --color-surface-muted: var(--hl-surface-muted);
+  --color-band: var(--hl-band);
   --color-fg: var(--hl-fg);
   --color-fg-muted: var(--hl-fg-muted);
   --color-fg-subtle: var(--hl-fg-subtle);
@@ -41,11 +42,48 @@
   --color-stage-muted: var(--hl-stage-muted);
   --color-stage-subtle: var(--hl-stage-subtle);
   --color-stage-success: var(--hl-stage-success);
+
+  /* Shared geometry */
+  --radius-card: 1.25rem;
+  --radius-panel: 0.875rem;
+  --radius-control: 0.625rem;
+  --radius-frame: 1rem;
+
+  /* Shared display type scale */
+  --text-display: clamp(2.625rem, 6.4vw, 5rem);
+  --text-display--line-height: 0.97;
+  --text-display--letter-spacing: -0.045em;
+  --text-section: clamp(2rem, 4vw, 3.25rem);
+  --text-section--line-height: 1.04;
+  --text-section--letter-spacing: -0.04em;
+  --text-cta: clamp(2.25rem, 4.8vw, 3.75rem);
+  --text-cta--line-height: 1.02;
+  --text-cta--letter-spacing: -0.04em;
+  --text-page-title: clamp(2rem, 4vw, 2.75rem);
+  --text-page-title--line-height: 1.06;
+  --text-page-title--letter-spacing: -0.035em;
+
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility page-frame {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
 }
 
 :root {
   color-scheme: light dark;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   --hl-canvas-light: #fafafa;
   --hl-canvas-dark: #121417;
@@ -53,6 +91,8 @@
   --hl-surface-dark: #1b1f24;
   --hl-surface-muted-light: #f5f5f5;
   --hl-surface-muted-dark: #252a31;
+  --hl-band-light: #fcfcfc;
+  --hl-band-dark: #16181c;
 
   --hl-fg-light: #000000;
   --hl-fg-dark: #f3f5f8;
@@ -139,6 +179,7 @@
   --hl-canvas: var(--hl-canvas-dark);
   --hl-surface: var(--hl-surface-dark);
   --hl-surface-muted: var(--hl-surface-muted-dark);
+  --hl-band: var(--hl-band-dark);
   --hl-fg: var(--hl-fg-dark);
   --hl-fg-muted: var(--hl-fg-muted-dark);
   --hl-fg-subtle: var(--hl-fg-subtle-dark);
@@ -170,6 +211,7 @@
     --hl-canvas: var(--hl-canvas-light);
     --hl-surface: var(--hl-surface-light);
     --hl-surface-muted: var(--hl-surface-muted-light);
+    --hl-band: var(--hl-band-light);
     --hl-fg: var(--hl-fg-light);
     --hl-fg-muted: var(--hl-fg-muted-light);
     --hl-fg-subtle: var(--hl-fg-subtle-light);
@@ -205,6 +247,7 @@
     --hl-canvas: light-dark(var(--hl-canvas-light), var(--hl-canvas-dark));
     --hl-surface: light-dark(var(--hl-surface-light), var(--hl-surface-dark));
     --hl-surface-muted: light-dark(var(--hl-surface-muted-light), var(--hl-surface-muted-dark));
+    --hl-band: light-dark(var(--hl-band-light), var(--hl-band-dark));
     --hl-fg: light-dark(var(--hl-fg-light), var(--hl-fg-dark));
     --hl-fg-muted: light-dark(var(--hl-fg-muted-light), var(--hl-fg-muted-dark));
     --hl-fg-subtle: light-dark(var(--hl-fg-subtle-light), var(--hl-fg-subtle-dark));
@@ -278,10 +321,6 @@
   :where(.on-console)
     :where(a, button, input, select, textarea, [tabindex], [role='tab']):focus-visible {
     outline-color: var(--hl-console-accent);
-  }
-
-  [id] {
-    scroll-margin-top: 6rem;
   }
 }
 
@@ -412,6 +451,28 @@
   display: block;
   mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+}
+
+/* Keep the beam off the headline and command bar on narrow screens */
+@media (max-width: 39.999rem) {
+  .hero-laser-flow {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 54%,
+      #000 72%,
+      #000 88%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 54%,
+      #000 72%,
+      #000 88%,
+      transparent 100%
+    );
+  }
 }
 
 /* Entrance & bidirectional scroll animations */

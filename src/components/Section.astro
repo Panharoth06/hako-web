@@ -1,0 +1,24 @@
+---
+interface Props {
+  id?: string;
+  tone?: 'canvas' | 'band' | 'console';
+  pad?: 'standard' | 'compact';
+  class?: string;
+}
+
+const { id, tone = 'canvas', pad = 'standard', class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={[
+    'relative',
+    tone === 'band' && 'border-t border-border bg-band',
+    tone === 'console' && 'on-console border-t border-console-border bg-console text-console-fg',
+    className,
+  ]}
+>
+  <div class:list={['page-frame', pad === 'compact' ? 'py-12 lg:py-16' : 'py-16 lg:py-20']}>
+    <slot />
+  </div>
+</section>

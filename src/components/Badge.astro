@@ -1,0 +1,24 @@
+---
+interface Props {
+  variant?: 'accent' | 'success' | 'muted' | 'console';
+  dot?: boolean;
+  class?: string;
+}
+
+const { variant = 'muted', dot = false, class: className } = Astro.props;
+
+const base =
+  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium';
+
+const variants = {
+  accent: 'bg-surface-muted text-accent surface-ring',
+  success: 'bg-success-soft text-success',
+  muted: 'bg-surface-muted text-fg-muted surface-ring',
+  console: 'bg-console-raised text-console-muted console-ring',
+};
+---
+
+<span class:list={[base, variants[variant], className]}>
+  {dot && <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+  <slot />
+</span>
