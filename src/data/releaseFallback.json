@@ -1,8 +1,8 @@
 {
-  "tag": "v0.1.0",
-  "version": "0.1.0",
-  "name": "Hako v0.1.0",
-  "publishedAt": "2026-11-27T14:30:00Z",
-  "url": "https://github.com/Panharoth06/hako/releases/tag/v0.1.0",
-  "notes": "Initial cross-platform release with SSH auto-bootstrap (--stdio), direct mTLS (:9443), host and container telemetry, live logs, interactive terminal, and signed in-app auto-updates."
+  "tag": "v0.1.1",
+  "version": "0.1.1",
+  "name": "Hako v0.1.1",
+  "publishedAt": "2026-11-29T02:25:24Z",
+  "url": "https://github.com/Panharoth06/hako/releases/tag/v0.1.1",
+  "notes": "Full-screen desktop workspace and container logs/terminal layouts, decluttered Containers table, enriched Host & Workloads panel, semantic Docker event coloring with lifecycle preservation, and Homebrew cask fixes."
 }
