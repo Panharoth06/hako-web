@@ -4,7 +4,9 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@/styles/tokens.css';
+import '@/styles/prose.css';
 import BrandMark from '@/components/BrandMark.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
 import ShinyText from '@/components/ShinyText.astro';
 import ThemeToggle from '@/components/ThemeToggle.astro';
 import { GITHUB_URL, RELEASES_URL } from '@/lib/releases';
@@ -135,20 +137,20 @@ const isChangelog = currentPath.startsWith('/changelog');
   <body class="flex min-h-screen flex-col bg-canvas text-fg">
     <a
       href="#main-heading"
-      class="visually-hidden fixed start-4 top-4 z-50 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-medium text-primary-fg surface-elevated"
+      class="visually-hidden fixed start-4 top-4 z-50 rounded-control bg-primary px-3.5 py-2.5 text-xs font-medium text-primary-fg surface-elevated"
     >
       Skip to content
     </a>
 
-    <div class="sticky top-3 z-40 px-4 sm:px-6">
+    <div class="page-frame sticky top-3 z-40">
       <header
         data-site-header
-        class="site-header mx-auto max-w-5xl rounded-2xl bg-surface p-1.5 surface-elevated"
+        class="site-header w-full rounded-frame bg-surface p-1.5 surface-elevated"
       >
         <div class="flex items-center justify-between gap-2">
           <a
             href="/"
-            class="inline-flex min-h-10 items-center gap-2.5 rounded-[10px] px-3 text-[15px] font-semibold tracking-tight text-fg transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted"
+            class="inline-flex min-h-10 items-center gap-2.5 rounded-control px-3 text-[15px] font-semibold tracking-tight text-fg transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted"
           >
             <BrandMark size={20} />
             <ShinyText
@@ -168,7 +170,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             <a
               href="/docs/getting-started"
               aria-current={isDocs ? 'page' : undefined}
-              class="relative inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
+              class="relative inline-flex min-h-10 items-center gap-2 rounded-control px-3.5 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
             >
               <span>Docs</span>
               {isDocs && <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
@@ -176,7 +178,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             <a
               href="/changelog"
               aria-current={isChangelog ? 'page' : undefined}
-              class="relative inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3.5 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
+              class="relative inline-flex min-h-10 items-center gap-2 rounded-control px-3.5 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
             >
               <span>Changelog</span>
               {isChangelog && (
@@ -187,7 +189,7 @@ const isChangelog = currentPath.startsWith('/changelog');
               href={GITHUB_URL}
               target="_blank"
               rel="noreferrer"
-              class="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] ps-3.5 pe-3 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg"
+              class="inline-flex min-h-10 items-center gap-1.5 rounded-control ps-3.5 pe-3 text-[13px] font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg"
             >
               <span>GitHub</span>
               <svg
@@ -212,12 +214,9 @@ const isChangelog = currentPath.startsWith('/changelog');
           <div class="flex items-center gap-1">
             <ThemeToggle />
 
-            <a
-              href="/#install"
-              class="press-scale inline-flex min-h-10 items-center rounded-[10px] bg-primary px-3.5 text-[13px] font-medium text-primary-fg hover:bg-primary-hover sm:px-4"
-            >
+            <ButtonLink href="/#install" variant="primary" size="sm">
               Install
-            </a>
+            </ButtonLink>
 
             <button
               type="button"
@@ -227,7 +226,7 @@ const isChangelog = currentPath.startsWith('/changelog');
               aria-expanded="false"
               aria-controls="mobile-nav-panel"
               aria-label="Toggle navigation menu"
-              class="press-scale inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-[10px] text-fg-muted transition-[background-color,color,scale] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg md:hidden"
+              class="press-scale inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center rounded-control text-fg-muted transition-[background-color,color,scale] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg md:hidden"
             >
               <svg
                 data-menu-icon="open"
@@ -271,13 +270,13 @@ const isChangelog = currentPath.startsWith('/changelog');
       <div
         id="mobile-nav-panel"
         popover="auto"
-        class="mobile-nav-popover w-[min(calc(100dvw-2rem),26rem)] rounded-2xl bg-surface p-2 text-fg surface-elevated md:hidden"
+        class="mobile-nav-popover w-[min(calc(100dvw-2rem),26rem)] rounded-frame bg-surface p-2 text-fg surface-elevated md:hidden"
       >
         <nav aria-label="Mobile" class="flex flex-col gap-1">
           <a
             href="/docs/getting-started"
             aria-current={isDocs ? 'page' : undefined}
-            class="flex min-h-11 items-center justify-between rounded-[10px] px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
+            class="flex min-h-11 items-center justify-between rounded-control px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
           >
             <span>Documentation</span>
             {isDocs && <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
@@ -285,7 +284,7 @@ const isChangelog = currentPath.startsWith('/changelog');
           <a
             href="/changelog"
             aria-current={isChangelog ? 'page' : undefined}
-            class="flex min-h-11 items-center justify-between rounded-[10px] px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
+            class="flex min-h-11 items-center justify-between rounded-control px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg aria-[current=page]:bg-surface-muted aria-[current=page]:text-fg"
           >
             <span>Changelog</span>
             {isChangelog && <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
@@ -294,7 +293,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            class="flex min-h-11 items-center justify-between rounded-[10px] px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-surface-muted hover:text-fg"
+            class="flex min-h-11 items-center justify-between rounded-control px-3.5 text-sm font-medium text-fg-muted transition-[background-color,color] duration-150 ease-snappy hover:bg-surface-muted hover:text-fg"
           >
             <span>GitHub</span>
             <svg
@@ -315,12 +314,9 @@ const isChangelog = currentPath.startsWith('/changelog');
             </svg>
           </a>
           <div class="mt-1 border-t border-border pt-2">
-            <a
-              href="/#install"
-              class="press-scale flex min-h-11 items-center justify-center rounded-[10px] bg-primary px-4 text-sm font-medium text-primary-fg hover:bg-primary-hover"
-            >
+            <ButtonLink href="/#install" variant="primary" size="md" class="w-full">
               Install Hako
-            </a>
+            </ButtonLink>
           </div>
         </nav>
       </div>
@@ -330,8 +326,8 @@ const isChangelog = currentPath.startsWith('/changelog');
       <slot />
     </main>
 
-    <footer class="on-console border-t border-console-border bg-console text-console-muted">
-      <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer class="on-console bg-console text-console-muted">
+      <div class="page-frame py-14">
         <div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div class="max-w-xs">
             <a
@@ -360,7 +356,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             class="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 sm:gap-x-16"
           >
             <div>
-              <p class="font-mono text-xs uppercase tracking-[0.06em] text-console-subtle">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-console-subtle">
                 Product
               </p>
               <ul class="mt-3 space-y-1 text-sm">
@@ -392,7 +388,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             </div>
 
             <div>
-              <p class="font-mono text-xs uppercase tracking-[0.06em] text-console-subtle">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-console-subtle">
                 Guides
               </p>
               <ul class="mt-3 space-y-1 text-sm">
@@ -402,6 +398,14 @@ const isChangelog = currentPath.startsWith('/changelog');
                     class="inline-flex min-h-10 items-center transition-colors duration-150 hover:text-console-fg"
                   >
                     SSH vs mTLS
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/docs/security-and-privacy"
+                    class="inline-flex min-h-10 items-center transition-colors duration-150 hover:text-console-fg"
+                  >
+                    Security &amp; Privacy
                   </a>
                 </li>
                 <li>
@@ -424,7 +428,7 @@ const isChangelog = currentPath.startsWith('/changelog');
             </div>
 
             <div>
-              <p class="font-mono text-xs uppercase tracking-[0.06em] text-console-subtle">
+              <p class="font-mono text-xs uppercase tracking-[0.08em] text-console-subtle">
                 Source
               </p>
               <ul class="mt-3 space-y-1 text-sm">
@@ -446,6 +450,16 @@ const isChangelog = currentPath.startsWith('/changelog');
                     class="inline-flex min-h-10 items-center transition-colors duration-150 hover:text-console-fg"
                   >
                     Releases
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`${GITHUB_URL}/blob/main/CONTRIBUTING.md`}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="inline-flex min-h-10 items-center transition-colors duration-150 hover:text-console-fg"
+                  >
+                    Contributing
                   </a>
                 </li>
                 <li>

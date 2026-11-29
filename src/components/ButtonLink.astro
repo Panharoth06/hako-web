@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href' | 'class'> {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'console-primary' | 'console-secondary';
+  size?: 'xs' | 'sm' | 'md';
+  class?: string;
+}
+
+const { href, variant = 'primary', size = 'md', class: className, ...rest } = Astro.props;
+
+const base =
+  'press-scale inline-flex items-center justify-center gap-2 rounded-control font-medium transition-[background-color,color,box-shadow,scale] duration-150 ease-snappy';
+
+const sizes = {
+  xs: 'min-h-10 px-3.5 text-xs',
+  sm: 'min-h-10 px-3.5 text-[13px] sm:px-4',
+  md: 'min-h-11 px-5 text-sm',
+};
+
+const variants = {
+  primary: 'bg-primary text-primary-fg hover:bg-primary-hover',
+  secondary: 'surface-ring-interactive bg-surface text-fg hover:bg-surface-muted',
+  'console-primary': 'bg-console-fg text-console hover:bg-console-fg/90',
+  'console-secondary': 'console-ring bg-console-raised text-console-fg hover:bg-console',
+};
+---
+
+<a href={href} class:list={[base, sizes[size], variants[variant], className]} {...rest}>
+  <slot />
+</a>

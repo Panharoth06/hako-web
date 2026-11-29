@@ -1,0 +1,20 @@
+---
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CapabilitiesBento from '@/components/CapabilitiesBento.astro';
+import CommandPaletteDemo from '@/components/CommandPaletteDemo.astro';
+---
+
+<Section>
+  <SectionHeading
+    eyebrow="Capabilities"
+    title="Everything Docker needs."
+    description="Jump across your fleet. Never touch a browser tab. Press ⌘K to search containers, Compose stacks, published ports, and servers—then jump straight to logs or an xterm.js shell."
+  />
+
+  <div class="mx-auto mt-10 max-w-3xl">
+    <CommandPaletteDemo />
+  </div>
+
+  <CapabilitiesBento class="mt-6" />
+</Section>

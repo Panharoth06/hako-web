@@ -1,0 +1,35 @@
+---
+import BrandMark from '@/components/BrandMark.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+import Section from '@/components/Section.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+---
+
+<Section tone="console">
+  <div class="mx-auto max-w-3xl text-center">
+    <div
+      data-scroll-reveal
+      class="console-ring mx-auto inline-flex rounded-frame bg-console-raised p-3.5 text-console-fg"
+    >
+      <BrandMark size={28} />
+    </div>
+
+    <div class="mt-7">
+      <SectionHeading
+        title={['Point Hako at a host.', 'Leave the browser closed.']}
+        description="Install the app, connect over SSH, and manage your containers with zero cloud setup."
+        size="cta"
+        tone="console"
+      />
+    </div>
+
+    <div data-scroll-reveal class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <ButtonLink href="#install" variant="console-primary" size="md">
+        Install Hako
+      </ButtonLink>
+      <ButtonLink href="/docs/getting-started" variant="console-secondary" size="md">
+        Read the docs
+      </ButtonLink>
+    </div>
+  </div>
+</Section>
